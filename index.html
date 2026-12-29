@@ -2391,8 +2391,16 @@
     syncOfflineBadge();
 
     if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js").then(reg => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
       });
     }
 
@@ -2472,7 +2480,7 @@
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
-          const maxSide = 900;
+          const maxSide = 640;
           let w = img.width, h = img.height;
           if (w > maxSide || h > maxSide) {
             if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
@@ -2481,7 +2489,7 @@
           const canvas = document.createElement("canvas");
           canvas.width = w; canvas.height = h;
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
           capturedImageB64 = dataUrl.split(",")[1];
           const prev = document.getElementById("scan-preview-img");
           prev.src = dataUrl;
@@ -2610,7 +2618,7 @@ ${hintText ? "Informação adicional do usuário: " + hintText : ""}`;
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.25 }
+            generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 512 }
           })
         });
         const json = await res.json().catch(() => ({}));
