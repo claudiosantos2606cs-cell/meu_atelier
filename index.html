@@ -1,0 +1,2702 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3ec" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Meu Atelier">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <title>Atelier — Meu Guia de Perfumes</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — ATELIER DE PERFUMARIA (CLARO & ESCURO)
+       ========================================================================== */
+    :root {
+      color-scheme: light;
+      --ff-display: 'Fraunces', Georgia, serif;
+      --ff-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --ff-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+      --bg: #f7f3ec;
+      --bg-warm: #efe8dc;
+      --surface: #fffdf9;
+      --surface-dim: #f3ede2;
+      --shelf-wood: linear-gradient(180deg, #e7d7be 0%, #d2bc98 65%, #bfa67e 100%);
+      --shelf-shadow: 0 10px 18px -6px rgba(82, 58, 28, 0.28);
+
+      --text: #221c16;
+      --text-muted: #5a4e41;
+      --text-subtle: #7c6d5e;
+
+      --border: #e5dccd;
+      --border-strong: #cfc1ab;
+
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --accent-dark: #92400e;
+      --on-accent: #ffffff;
+
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+
+      --backdrop: rgba(34, 28, 22, 0.58);
+      --shadow-sm: 0 2px 10px rgba(45, 32, 16, 0.05);
+      --shadow-md: 0 10px 28px rgba(45, 32, 16, 0.09);
+      --shadow-lg: 0 20px 50px rgba(34, 24, 12, 0.24);
+
+      --r-md: 16px;
+      --r-lg: 22px;
+      --r-xl: 28px;
+      --r-full: 999px;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #12100e;
+      --bg-warm: #1b1714;
+      --surface: #1d1916;
+      --surface-dim: #26211d;
+      --shelf-wood: linear-gradient(180deg, #46392c 0%, #2e251c 65%, #1e1812 100%);
+      --shelf-shadow: 0 12px 22px -6px rgba(0, 0, 0, 0.72);
+
+      --text: #f7f2ea;
+      --text-muted: #c7bcb0;
+      --text-subtle: #9a8d7e;
+
+      --border: #332c25;
+      --border-strong: #4d4238;
+
+      --accent: #e5a952;
+      --accent-hover: #f0bc70;
+      --accent-soft: rgba(229, 169, 82, 0.16);
+      --accent-dark: #f4c983;
+      --on-accent: #1a140d;
+
+      --danger-bg: rgba(185, 28, 28, 0.18);
+      --danger-border: rgba(248, 113, 113, 0.38);
+      --danger-text: #fca5a5;
+
+      --backdrop: rgba(0, 0, 0, 0.8);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.34);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
+    body {
+      margin: 0; padding: 0; font-family: var(--ff-sans);
+      background: var(--bg); color: var(--text);
+      line-height: 1.45; -webkit-font-smoothing: antialiased;
+      min-height: 100dvh; max-width: 100%; overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    body.modal-open { overflow: hidden; }
+    button { font-family: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* ==========================================================================
+       2. LAYOUT PRINCIPAL & TOPBAR
+       ========================================================================== */
+    .app-wrap {
+      width: 100%; max-width: 980px; margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(108px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      display: flex; flex-direction: column; gap: 18px;
+    }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand-lockup { display: flex; flex-direction: column; }
+    .brand-title {
+      margin: 0; font-family: var(--ff-display);
+      font-size: clamp(1.48rem, 6vw, 2.1rem); font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1.1; color: var(--text);
+    }
+    .brand-sub { margin: 2px 0 0; font-size: 0.82rem; color: var(--text-muted); }
+
+    .topbar-btns { display: flex; align-items: center; gap: 7px; }
+    .top-add-btn {
+      min-height: 42px; padding: 0 14px; border-radius: var(--r-full); border: none;
+      background: var(--accent); color: var(--on-accent);
+      font-size: 0.82rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: var(--shadow-sm); transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .top-add-btn:hover { background: var(--accent-hover); }
+    .top-add-btn:active { transform: scale(0.95); }
+
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1.5px solid var(--border-strong); background: var(--surface);
+      color: var(--text); display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm); font-size: 1.02rem;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+    .icon-btn:active { transform: scale(0.93); }
+
+    /* ==========================================================================
+       3. PAINEL GUIADO EM 2 PASSOS
+       ========================================================================== */
+    .step-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--r-xl); padding: 16px;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 14px;
+    }
+    .step-label {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.86rem; font-weight: 700; color: var(--text);
+    }
+    .step-label-left { display: flex; align-items: center; gap: 8px; }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--accent); color: var(--on-accent);
+      font-size: 0.78rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .rule-badge-btn {
+      font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: var(--r-full);
+      border: 1px solid var(--border-strong); background: var(--surface-dim); color: var(--text-muted);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .rule-badge-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    .occasion-grid {
+      display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity;
+    }
+    .occasion-grid::-webkit-scrollbar { display: none; }
+
+    .occ-card {
+      min-width: 96px; padding: 11px 12px; border-radius: var(--r-lg);
+      border: 2px solid var(--border); background: var(--surface-dim);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      text-align: center; flex-shrink: 0; scroll-snap-align: start;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .occ-card:active { transform: scale(0.95); }
+    .occ-card.is-active {
+      background: var(--accent-soft); border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.16);
+    }
+    .occ-emoji { font-size: 1.45rem; line-height: 1; }
+    .occ-name { font-size: 0.78rem; font-weight: 700; color: var(--text); line-height: 1.15; }
+    .occ-count { font-size: 0.66rem; font-weight: 600; color: var(--text-subtle); }
+
+    .place-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .place-row::-webkit-scrollbar { display: none; }
+    .place-btn {
+      flex: 1; min-width: 132px; min-height: 48px; padding: 8px 14px;
+      border-radius: var(--r-lg); border: 2px solid var(--border);
+      background: var(--surface-dim); color: var(--text-muted);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 0.88rem; font-weight: 700; white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .place-btn.is-active { background: var(--text); border-color: var(--text); color: var(--surface); }
+
+    .search-wrap { position: relative; }
+    .search-input {
+      width: 100%; height: 44px; padding: 0 38px 0 40px;
+      border-radius: var(--r-full); border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); font-family: inherit; font-size: 0.88rem;
+      outline: none; transition: border-color 0.15s ease;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: 0.55; pointer-events: none; }
+    .search-clr {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      width: 26px; height: 26px; border-radius: 50%; border: none;
+      background: var(--surface-dim); color: var(--text-muted); display: none;
+      align-items: center; justify-content: center; font-size: 0.78rem;
+    }
+    .search-clr.is-on { display: inline-flex; }
+
+    /* ==========================================================================
+       4. PRATELEIRAS DE PERFUMES (BOUTIQUE)
+       ========================================================================== */
+    .shelf-group { display: flex; flex-direction: column; gap: 10px; }
+    .shelf-header { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px; }
+    .shelf-title {
+      margin: 0; font-family: var(--ff-display); font-size: 1.2rem; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .shelf-hint { font-size: 0.76rem; font-weight: 600; color: var(--text-subtle); }
+
+    .shelf-stage {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--r-xl); padding: 16px 12px 0;
+      box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .bottles-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 10px; padding-bottom: 14px;
+    }
+    @media (min-width: 600px) { .bottles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 860px) { .bottles-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+    .bottle-tile {
+      background: transparent; border: 2px solid transparent; border-radius: var(--r-lg);
+      padding: 10px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+      text-align: center; transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+      position: relative;
+    }
+    .bottle-tile:hover { background: var(--surface-dim); transform: translateY(-2px); }
+    .bottle-tile:active { transform: scale(0.96); }
+    .bottle-tile.is-picked { background: var(--accent-soft); border-color: var(--accent); }
+
+    .bottle-visual {
+      width: 82px; height: 104px; display: flex; align-items: flex-end; justify-content: center;
+      filter: drop-shadow(0 8px 10px rgba(34, 24, 12, 0.18));
+    }
+    .tile-brand {
+      font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--text-subtle); line-height: 1;
+    }
+    .tile-name { margin: 0; font-size: 0.92rem; font-weight: 700; color: var(--text); line-height: 1.18; }
+    .tile-conc { font-size: 0.66rem; font-weight: 600; color: var(--text-subtle); line-height: 1; }
+    .tile-spray-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: var(--r-full);
+      background: var(--text); color: var(--surface);
+      font-family: var(--ff-mono); font-size: 0.74rem; font-weight: 700;
+      margin-top: 2px;
+    }
+    .tile-kid-tag {
+      position: absolute; top: 6px; right: 6px;
+      font-size: 0.62rem; font-weight: 800; padding: 2px 6px; border-radius: 99px;
+      background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+    }
+
+    .wood-plank {
+      height: 14px; margin: 0 -12px;
+      background: var(--shelf-wood);
+      border-top: 1px solid rgba(255,255,255,0.42);
+      box-shadow: var(--shelf-shadow);
+    }
+
+    .empty-state {
+      text-align: center; padding: 32px 20px; background: var(--surface);
+      border-radius: 22px; border: 1.5px solid var(--border); color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+
+    /* ==========================================================================
+       5. BARRA INFERIOR FIXA (COM SAFE-AREA GENEROSA)
+       ========================================================================== */
+    .bottom-dock {
+      position: fixed; left: 50%; bottom: calc(16px + var(--safe-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 520px;
+      background: var(--text); color: var(--surface);
+      border-radius: var(--r-full); padding: 6px;
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px;
+      box-shadow: var(--shadow-lg); z-index: 70;
+    }
+    .dock-btn {
+      min-height: 46px; border-radius: var(--r-full); border: none;
+      background: transparent; color: var(--surface);
+      font-size: 0.84rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 0 12px; transition: transform 0.1s ease;
+    }
+    .dock-btn:active { transform: scale(0.96); }
+    .dock-btn.is-accent { background: var(--accent); color: var(--on-accent); }
+    .dock-btn.is-soft { background: rgba(255,255,255,0.14); }
+
+    /* ==========================================================================
+       6. MODAIS & GAVETAS
+       ========================================================================== */
+    .overlay {
+      position: fixed; inset: 0; background: var(--backdrop); z-index: 100;
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .overlay.top-layer { z-index: 150; }
+    .overlay.is-open { opacity: 1; pointer-events: auto; }
+    @media (min-width: 680px) { .overlay.center-desktop { align-items: center; padding: 18px; } }
+
+    .sheet {
+      width: 100%; max-width: 540px; max-height: 92dvh;
+      background: var(--surface); border-top-left-radius: var(--r-xl); border-top-right-radius: var(--r-xl);
+      box-shadow: var(--shadow-lg); display: flex; flex-direction: column;
+      transform: translateY(100%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: var(--safe-bottom);
+      will-change: transform;
+    }
+    .overlay.is-open .sheet { transform: translateY(0); }
+    @media (min-width: 680px) {
+      .overlay.center-desktop .sheet { border-radius: var(--r-xl); max-height: 90dvh; }
+    }
+
+    .sheet-handle { width: 44px; height: 5px; border-radius: 99px; background: var(--border-strong); margin: 10px auto 4px; flex-shrink: 0; }
+    .sheet-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 18px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .sheet-body {
+      padding: 16px 18px 22px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; gap: 14px; touch-action: pan-y;
+    }
+
+    .slide-next { animation: sNext 0.22s ease; }
+    .slide-prev { animation: sPrev 0.22s ease; }
+    @keyframes sNext { from { opacity: 0.35; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes sPrev { from { opacity: 0.35; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
+
+    .detail-banner {
+      display: grid; grid-template-columns: 100px 1fr; gap: 14px; align-items: center;
+      background: var(--surface-dim); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 14px;
+    }
+    .detail-bottle-stage {
+      width: 100px; height: 122px; border-radius: 14px; background: var(--surface);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    }
+    .detail-name { margin: 2px 0 4px; font-family: var(--ff-display); font-size: 1.38rem; font-weight: 700; line-height: 1.15; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .soft-tag {
+      font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+    }
+
+    .spray-hero-box {
+      background: var(--accent-soft); border: 1.5px solid var(--accent);
+      border-radius: var(--r-lg); padding: 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    }
+    .spray-big-num { font-family: var(--ff-display); font-size: 1.6rem; font-weight: 700; color: var(--text); line-height: 1.1; }
+    .spray-drops { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .drop-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; background: var(--surface); border: 1.5px solid var(--border-strong); opacity: 0.35;
+    }
+    .drop-dot.is-range { opacity: 0.75; border-color: var(--accent); }
+    .drop-dot.is-on { opacity: 1; background: var(--accent); color: var(--on-accent); border-color: var(--accent); transform: scale(1.08); }
+
+    .pyr-box {
+      background: var(--surface-dim); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .pyr-top { display: flex; align-items: center; justify-content: space-between; }
+    .sec-lbl { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-subtle); }
+    .i-btn {
+      width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--accent);
+      background: var(--surface); color: var(--accent); font-family: var(--ff-mono); font-size: 0.78rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pyr-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pyr-btn {
+      min-height: 36px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--surface); font-size: 0.76rem; font-weight: 700; color: var(--text-muted);
+    }
+    .pyr-btn.is-active[data-tier="topo"] { background: #e0f2fe; border-color: #0284c7; color: #0369a1; }
+    .pyr-btn.is-active[data-tier="coracao"] { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
+    .pyr-btn.is-active[data-tier="base"] { background: #fef3c7; border-color: #d97706; color: #92400e; }
+    .pyr-readout { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 0.86rem; }
+
+    .body-box {
+      background: var(--surface-dim); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .apply-tip-mini {
+      font-size: 0.73rem; color: var(--text-subtle); text-align: center; margin-top: 2px;
+    }
+
+    .btn-main {
+      min-height: 46px; padding: 0 18px; border-radius: var(--r-full); border: none;
+      background: var(--accent); color: var(--on-accent); font-size: 0.9rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    }
+    .btn-ghost {
+      min-height: 44px; padding: 0 16px; border-radius: var(--r-full);
+      border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text);
+      font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-red {
+      min-height: 44px; padding: 0 16px; border-radius: var(--r-full);
+      border: 1.5px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-text);
+      font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    /* ==========================================================================
+       7. ESTÚDIO DE FRASCOS + SELETOR DE CORES POR PARTE
+       ========================================================================== */
+    .studio-card {
+      background: var(--surface-dim); border: 1.5px solid var(--border);
+      border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .studio-stage {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+    }
+    .shape-strip { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
+    .shape-strip::-webkit-scrollbar { display: none; }
+    .mini-choice {
+      min-width: 64px; padding: 7px 8px; border-radius: 12px;
+      border: 1.5px solid var(--border); background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.66rem; font-weight: 700; color: var(--text-muted); flex-shrink: 0;
+    }
+    .mini-choice.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+
+    .palette-section { display: flex; flex-direction: column; gap: 7px; }
+    .color-target-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .ct-btn {
+      min-height: 34px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text-muted);
+      font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .ct-btn.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+    .ct-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.25); flex-shrink: 0; }
+
+    .swatch-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .swatch-dot {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 2px solid var(--surface); box-shadow: 0 0 0 1.5px var(--border-strong);
+      padding: 0; flex-shrink: 0; transition: transform 0.12s ease;
+    }
+    .swatch-dot.is-on { transform: scale(1.18); box-shadow: 0 0 0 2.5px var(--accent); }
+    .preset-grad-btn {
+      padding: 5px 11px; border-radius: 99px; border: 1.5px solid var(--border);
+      font-size: 0.7rem; font-weight: 700; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+    .color-custom-wrap {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 99px; border: 1.5px solid var(--border-strong); background: var(--surface);
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .color-custom-wrap input[type="color"] { width: 24px; height: 24px; border: none; background: none; padding: 0; cursor: pointer; }
+    .harmony-btn {
+      padding: 5px 10px; border-radius: 99px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-size: 0.7rem; font-weight: 700;
+    }
+
+    /* Formulários */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .f-field { display: flex; flex-direction: column; gap: 4px; }
+    .f-field.full { grid-column: 1 / -1; }
+    .f-lbl { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); }
+    .f-in, .f-sel, .f-txt {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1.5px solid var(--border-strong); background: var(--surface-dim);
+      color: var(--text); font-family: inherit; font-size: 0.88rem;
+    }
+    .f-txt { min-height: 62px; resize: vertical; }
+
+    .tabs-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-dim); padding: 4px; border-radius: 14px; border: 1px solid var(--border); }
+    .tab-btn { min-height: 38px; border: none; border-radius: 10px; background: transparent; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; }
+    .tab-btn.is-on { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    .checks-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chk-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 99px; background: var(--surface-dim); border: 1px solid var(--border); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    .manage-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .m-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: var(--surface-dim); border: 1px solid var(--border); font-size: 0.76rem; font-weight: 700; }
+    .m-pill button { border: none; background: none; color: var(--danger-text); font-weight: 800; padding: 0 2px; font-size: 0.88rem; }
+
+    .explain-card { border-left: 4px solid #0284c7; background: var(--surface-dim); padding: 11px 13px; border-radius: 10px; font-size: 0.83rem; line-height: 1.45; }
+    .explain-card.mid { border-left-color: #7c3aed; }
+    .explain-card.bot { border-left-color: #d97706; }
+    .explain-card.green { border-left-color: #059669; }
+
+    .radio-opt { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; border: 1.5px solid var(--border); background: var(--surface-dim); font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .radio-opt input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+
+    .toast {
+      position: fixed; left: 50%; top: calc(16px + var(--safe-top)); transform: translateX(-50%) translateY(-90px);
+      background: var(--text); color: var(--surface); padding: 10px 16px; border-radius: 99px;
+      font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-lg); z-index: 300;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease;
+      display: inline-flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px);
+    }
+    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .toast-undo {
+      background: var(--accent); color: var(--on-accent); border: none; border-radius: 99px;
+      padding: 4px 10px; font-size: 0.74rem; font-weight: 800;
+    }
+
+    /* ==========================================================================
+       8. PDF A4 — SEMPRE TEMA CLARO E LIMPO
+       ========================================================================== */
+    #print-report { display: none; }
+    .a4-page { background: #ffffff !important; color: #1f1a15 !important; width: 210mm; min-height: 297mm; padding: 10mm; box-sizing: border-box; display: flex; flex-direction: column; font-family: 'DM Sans', Arial, sans-serif; }
+    .pdf-banner { background: #f8f5ef !important; color: #1f1a15 !important; border: 1.5px solid #dfd4c3; border-left: 6px solid #b45309; padding: 12px 16px; border-radius: 8px; margin-bottom: 9px; }
+    .pdf-banner h1 { margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 16pt; color: #1f1a15 !important; }
+    .pdf-banner p { margin: 2px 0 0; font-size: 8.5pt; color: #5f5346 !important; }
+    .pdf-rule { background: #fffbeb !important; border: 1px solid #fde68a; padding: 7px 12px; font-size: 8.1pt; color: #78350f !important; margin-bottom: 10px; border-radius: 6px; }
+    .pdf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pdf-card { background: #ffffff !important; border: 1px solid #d6cbb9; border-radius: 8px; padding: 8px; display: grid; grid-template-columns: 44px 1fr; gap: 8px; align-items: start; break-inside: avoid; page-break-inside: avoid; }
+    .pdf-card-brand { font-size: 6.3pt; text-transform: uppercase; letter-spacing: 0.05em; color: #786b5d !important; font-weight: 700; }
+    .pdf-card-name { margin: 1px 0 2px; font-size: 9.4pt; font-weight: 800; color: #1f1a15 !important; }
+    .pdf-card-zone { font-size: 6.9pt; font-weight: 700; color: #b45309 !important; margin-bottom: 3px; }
+    .pdf-card-line { margin: 2px 0; font-size: 6.8pt; line-height: 1.28; color: #3d352d !important; }
+    .pdf-spray-tag { display: inline-block; margin-top: 4px; padding: 2px 7px; border-radius: 99px; background: #fef3c7 !important; color: #92400e !important; font-size: 6.8pt; font-weight: 700; font-family: monospace; }
+    .pdf-footer { margin-top: auto; padding-top: 7px; border-top: 1px solid #dfd4c3; display: flex; justify-content: space-between; font-size: 7.2pt; color: #786b5d !important; }
+
+    @page { size: A4 portrait; margin: 7mm; }
+    @media print {
+      :root, html, body { color-scheme: light !important; background: #ffffff !important; color: #1f1a15 !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .app-wrap, .bottom-dock, .overlay, .toast { display: none !important; }
+      #print-report { display: block !important; background: #ffffff !important; }
+      .a4-page { width: 100% !important; min-height: auto !important; padding: 0 !important; }
+    }
+
+    /* PWA Install & Offline Badge */
+    .pwa-install-btn {
+      display: none; min-height: 42px; padding: 0 12px; border-radius: var(--r-full);
+      border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent-dark);
+      font-size: 0.78rem; font-weight: 700; align-items: center; gap: 5px;
+      transition: transform 0.12s ease;
+    }
+    .pwa-install-btn.is-ready { display: inline-flex; }
+    .pwa-install-btn:active { transform: scale(0.95); }
+    .offline-pill {
+      display: none; align-items: center; gap: 6px; align-self: flex-start;
+      padding: 4px 10px; border-radius: var(--r-full);
+      background: var(--surface-dim); border: 1px solid var(--border-strong);
+      font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+    }
+    .offline-pill.is-offline { display: inline-flex; }
+
+
+    /* ==========================================================================
+       9. SCANNER INTELIGENTE (FOTO + CÓDIGO DE BARRAS + IA GEMINI)
+       ========================================================================== */
+    .top-scan-btn {
+      min-height: 42px; padding: 0 12px; border-radius: var(--r-full);
+      border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent-dark);
+      font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: var(--shadow-sm); transition: transform 0.12s ease;
+    }
+    .top-scan-btn:active { transform: scale(0.95); }
+
+    .scan-banner-btn {
+      width: 100%; padding: 12px 14px; border-radius: var(--r-lg);
+      border: 1.5px dashed var(--accent); background: var(--accent-soft); color: var(--text);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      text-align: left; transition: transform 0.12s ease;
+    }
+    .scan-banner-btn:active { transform: scale(0.98); }
+
+    .scan-dropzone {
+      border: 2px dashed var(--border-strong); border-radius: var(--r-lg);
+      background: var(--surface-dim); padding: 20px 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      text-align: center; position: relative; overflow: hidden; min-height: 190px;
+    }
+    .scan-preview-img {
+      max-width: 100%; max-height: 240px; border-radius: 14px;
+      object-fit: contain; display: none; box-shadow: var(--shadow-md);
+    }
+    .scan-preview-img.is-on { display: block; }
+
+    .cam-stage {
+      position: relative; width: 100%; aspect-ratio: 4/3; max-height: 250px;
+      background: #0f0d0b; border-radius: var(--r-lg); overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .cam-stage video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-laser {
+      position: absolute; left: 10%; right: 10%; height: 2px;
+      background: #ef4444; box-shadow: 0 0 10px #ef4444;
+      animation: scanLaser 2s ease-in-out infinite; display: none;
+    }
+    .cam-stage.is-live .cam-laser { display: block; }
+    @keyframes scanLaser { 0%, 100% { top: 24%; } 50% { top: 76%; } }
+
+    .ai-key-box {
+      background: var(--accent-soft); border: 1.5px solid var(--accent);
+      border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .ai-loading {
+      display: none; align-items: center; justify-content: center; gap: 10px;
+      padding: 14px; border-radius: 14px; background: var(--accent-soft);
+      border: 1.5px solid var(--accent); font-size: 0.86rem; font-weight: 700; color: var(--text);
+    }
+    .ai-loading.is-on { display: flex; }
+    .spinner {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 3px solid var(--border-strong); border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+  </style>
+</head>
+<body>
+
+  <script id="app-data-seed" type="application/json">null</script>
+
+  <div class="app-wrap">
+    <!-- Topbar com botão + Novo sempre visível -->
+    <header class="topbar">
+      <div class="brand-lockup">
+        <h1 class="brand-title">Meu Atelier</h1>
+        <p class="brand-sub">Escolha a ocasião, o lugar e toque no frasco</p>
+        <span class="offline-pill" id="offline-pill">📡 Modo offline ativo</span>
+      </div>
+      <div class="topbar-btns">
+        <button type="button" class="pwa-install-btn" id="btn-install-pwa" aria-label="Instalar App">📲 Instalar</button>
+        <button type="button" class="top-scan-btn" id="top-scan-btn" aria-label="Escanear Perfume com IA">📷 IA</button>
+        <button type="button" class="top-add-btn" id="top-add-btn" aria-label="Novo Perfume">＋ Novo</button>
+        <button type="button" class="icon-btn" id="btn-theme" title="Claro / Escuro" aria-label="Mudar tema">🌙</button>
+        <button type="button" class="icon-btn" id="btn-settings" title="Ajustes e Salvar HTML" aria-label="Ajustes">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Assistente em 2 passos -->
+    <section class="step-card">
+      <div>
+        <div class="step-label">
+          <span class="step-label-left"><span class="step-num">1</span> O que você vai fazer agora?</span>
+          <button type="button" class="rule-badge-btn" id="btn-rule-info">💡 Regras de ouro</button>
+        </div>
+        <div class="occasion-grid" id="occasion-grid" style="margin-top:8px;"></div>
+      </div>
+
+      <div>
+        <div class="step-label">
+          <span class="step-label-left"><span class="step-num">2</span> Onde você vai ficar?</span>
+        </div>
+        <div class="place-row" id="place-row" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input type="search" class="search-input" id="search-input" placeholder="Procure por perfume, marca, nota ou concentração...">
+        <button type="button" class="search-clr" id="search-clr" aria-label="Limpar busca">✕</button>
+      </div>
+    </section>
+
+    <!-- Prateleiras -->
+    <main id="shelves-root" style="display:flex; flex-direction:column; gap:18px;"></main>
+  </div>
+
+  <!-- Dock inferior fixo -->
+  <nav class="bottom-dock" aria-label="Ações principais">
+    <button type="button" class="dock-btn is-accent" id="dock-add">＋ Novo Perfume</button>
+    <button type="button" class="dock-btn is-soft" id="dock-pdf">📄 PDF A4</button>
+    <button type="button" class="dock-btn" id="dock-save-html" title="Salvar arquivo HTML com seus dados" aria-label="Salvar HTML">💾</button>
+  </nav>
+
+  <!-- Gaveta de Detalhes (com Swipe) -->
+  <div class="overlay center-desktop" id="detail-overlay" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div>
+          <strong id="detail-counter" style="font-family:var(--ff-mono); font-size:0.84rem;">1 / 10</strong>
+          <span style="display:block; font-size:0.7rem; color:var(--text-subtle);">← Arraste para o lado para trocar →</span>
+        </div>
+        <button type="button" class="icon-btn" id="close-detail" style="width:36px; height:36px; font-size:0.9rem;" aria-label="Fechar">✕</button>
+      </div>
+      <div class="sheet-body" id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Popup (i) da Pirâmide & Regras de Perfumaria -->
+  <div class="overlay center-desktop top-layer" id="pyr-modal" role="dialog" aria-modal="true">
+    <div class="sheet" style="max-width:440px;">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <strong id="info-modal-title" style="font-family:var(--ff-display); font-size:1.1rem;">Regras da Perfumaria</strong>
+        <button type="button" class="icon-btn" id="close-pyr-modal" style="width:34px; height:34px; font-size:0.85rem;" aria-label="Fechar">✕</button>
+      </div>
+      <div class="sheet-body" id="info-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Criar / Editar Perfume + Estúdio de Frasco + Lote -->
+  <div class="overlay center-desktop" id="editor-overlay" role="dialog" aria-modal="true">
+    <div class="sheet" style="max-width:560px;">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <strong id="editor-title" style="font-family:var(--ff-display); font-size:1.15rem;">Criar Novo Perfume</strong>
+        <button type="button" class="icon-btn" id="close-editor" style="width:36px; height:36px; font-size:0.9rem;" aria-label="Fechar">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="tabs-bar" id="editor-tabs">
+          <button type="button" class="tab-btn is-on" data-etab="single">Um perfume</button>
+          <button type="button" class="tab-btn" data-etab="batch">Vários em lote</button>
+        </div>
+
+        <form id="perfume-form" style="display:flex; flex-direction:column; gap:12px;">
+          <input type="hidden" id="ed-idx" value="-1">
+
+          <button type="button" class="scan-banner-btn" id="btn-open-scanner-from-editor">
+            <div>
+              <strong style="font-size:0.86rem; display:block;">📷 Escanear frasco ou código com IA</strong>
+              <span style="font-size:0.74rem; color:var(--text-muted);">Preenche notas, borrifadas e desenha o frasco automaticamente</span>
+            </div>
+            <span style="font-size:1.2rem;">✨</span>
+          </button>
+
+          <!-- ESTÚDIO INTERATIVO DE FRASCO -->
+          <div class="studio-card">
+            <span class="sec-lbl">Monte o visual do frasco</span>
+            <div class="studio-stage">
+              <div id="studio-bottle-live"></div>
+              <div style="display:flex; flex-direction:column; gap:6px; flex:1; max-width:195px;">
+                <label class="f-lbl" for="ed-label">Letras no rótulo</label>
+                <input class="f-in" id="ed-label" type="text" maxlength="4" placeholder="Ex: VF" style="padding:7px 10px;">
+                <span style="font-size:0.7rem; color:var(--text-subtle);">Escolha formato, tampa e pinte cada parte abaixo.</span>
+              </div>
+            </div>
+
+            <div>
+              <span class="f-lbl">Formato do vidro (16 opções)</span>
+              <div class="shape-strip" id="shape-strip"></div>
+            </div>
+
+            <div>
+              <span class="f-lbl">Estilo da tampa (12 opções)</span>
+              <div class="shape-strip" id="cap-strip"></div>
+            </div>
+
+            <div class="palette-section">
+              <span class="f-lbl">Temas prontos (1 toque)</span>
+              <div class="swatch-row" id="preset-grads"></div>
+            </div>
+
+            <div class="palette-section">
+              <span class="f-lbl">Pintar parte específica:</span>
+              <div class="color-target-tabs" id="color-target-tabs"></div>
+              <div class="swatch-row" id="liquid-swatches"></div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px;">
+                <label class="color-custom-wrap">🎨 Cor livre <input type="color" id="ed-active-color" value="#38bdf8"></label>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <button type="button" class="harmony-btn" id="btn-harmonize" title="Cria degradê automático a partir do Topo">✨ Harmonizar</button>
+                  <span id="active-color-hex" style="font-family:var(--ff-mono); font-size:0.72rem; color:var(--text-subtle);">#38BDF8</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="f-field">
+              <label class="f-lbl" for="ed-marca">Marca</label>
+              <input class="f-in" id="ed-marca" list="brands-dl" type="text" placeholder="Escolha ou digite" required>
+              <datalist id="brands-dl"></datalist>
+            </div>
+            <div class="f-field">
+              <label class="f-lbl" for="ed-nome">Nome</label>
+              <input class="f-in" id="ed-nome" type="text" placeholder="Ex: Essencial Oud" required>
+            </div>
+            <div class="f-field">
+              <label class="f-lbl" for="ed-conc">Concentração</label>
+              <select class="f-sel" id="ed-conc">
+                <option value="Colônia">Colônia / Deo Colônia</option>
+                <option value="EDT" selected>Eau de Toilette (EDT)</option>
+                <option value="EDP">Eau de Parfum (EDP)</option>
+                <option value="Parfum">Parfum / Extrait</option>
+                <option value="Body Splash">Body Splash</option>
+              </select>
+            </div>
+            <div class="f-field">
+              <label class="f-lbl" for="ed-zona">Ocasião / Prateleira</label>
+              <select class="f-sel" id="ed-zona"></select>
+            </div>
+            <div class="f-field">
+              <label class="f-lbl" for="ed-genero">Gênero</label>
+              <select class="f-sel" id="ed-genero">
+                <option value="Masculino">Masculino</option>
+                <option value="Feminino">Feminino</option>
+                <option value="Unissex" selected>Unissex</option>
+              </select>
+            </div>
+            <div class="f-field">
+              <label class="f-lbl" for="ed-idade">Público</label>
+              <select class="f-sel" id="ed-idade">
+                <option value="Adulto" selected>Adulto</option>
+                <option value="Infantil">Infantil</option>
+              </select>
+            </div>
+            <div class="f-field">
+              <label class="f-lbl" for="ed-min">Borrifadas (Fechado)</label>
+              <input class="f-in" id="ed-min" type="number" min="1" max="8" value="3" required>
+            </div>
+            <div class="f-field">
+              <label class="f-lbl" for="ed-max">Borrifadas (Ar livre)</label>
+              <input class="f-in" id="ed-max" type="number" min="1" max="8" value="5" required>
+            </div>
+            <div class="f-field full">
+              <label class="f-lbl" for="ed-topo">Notas de Topo (saída)</label>
+              <input class="f-in" id="ed-topo" type="text" placeholder="Ex: Bergamota, limão" required>
+            </div>
+            <div class="f-field full">
+              <label class="f-lbl" for="ed-coracao">Notas de Coração (corpo)</label>
+              <input class="f-in" id="ed-coracao" type="text" placeholder="Ex: Lavanda, jasmim" required>
+            </div>
+            <div class="f-field full">
+              <label class="f-lbl" for="ed-base">Notas de Fundo (base)</label>
+              <input class="f-in" id="ed-base" type="text" placeholder="Ex: Âmbar, baunilha, cedro" required>
+            </div>
+            <div class="f-field full">
+              <label class="f-lbl" for="ed-dica">Dica de uso</label>
+              <textarea class="f-txt" id="ed-dica" placeholder="Ex: Ótimo para dias quentes ou passeios." required></textarea>
+            </div>
+            <div class="f-field full">
+              <span class="f-lbl">Onde borrifar</span>
+              <div class="checks-wrap">
+                <label class="chk-pill"><input type="checkbox" id="sp-neck" checked> Pescoço</label>
+                <label class="chk-pill"><input type="checkbox" id="sp-nape" checked> Nuca</label>
+                <label class="chk-pill"><input type="checkbox" id="sp-chest"> Peito</label>
+                <label class="chk-pill"><input type="checkbox" id="sp-wrist" checked> Pulsos</label>
+              </div>
+            </div>
+            <div class="f-field full">
+              <label class="f-lbl" for="ed-pontos-custom">Texto de aplicação (atualiza com as opções acima ou edite livremente)</label>
+              <input class="f-in" id="ed-pontos-custom" type="text" placeholder="Ex: Laterais do pescoço e nuca (2 em locais fechados)">
+            </div>
+          </div>
+
+          <button type="submit" class="btn-main" id="ed-submit">Salvar na prateleira</button>
+        </form>
+
+        <!-- Lote -->
+        <div id="batch-box" style="display:none; flex-direction:column; gap:10px;">
+          <p style="margin:0; font-size:0.8rem; color:var(--text-muted);">
+            Cole um perfume por linha separado por <code>|</code> ou <code>;</code>:<br>
+            <strong>Marca | Nome | Ocasião | Mín | Máx | Topo | Coração | Fundo | Dica | Gênero | Público | Concentração</strong>
+          </p>
+          <textarea class="f-txt" id="batch-input" style="min-height:140px; font-family:var(--ff-mono); font-size:0.74rem;" placeholder="Natura | Mamãe e Bebê | calor | 3 | 5 | Lavanda | Flor de laranjeira | Almíscar | Cheiro limpo e suave | Unissex | Infantil | Colônia"></textarea>
+          <button type="button" class="btn-main" id="btn-import-batch">Importar todos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ajustes -->
+  <div class="overlay center-desktop" id="settings-overlay" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <strong style="font-family:var(--ff-display); font-size:1.15rem;">Ajustes do Atelier</strong>
+        <button type="button" class="icon-btn" id="close-settings" style="width:36px; height:36px; font-size:0.9rem;" aria-label="Fechar">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="pwa-settings-card" style="display:none; background:var(--surface-dim); border:1.5px solid var(--accent); border-radius:16px; padding:12px; flex-direction:column; gap:8px;">
+          <strong style="font-size:0.86rem;">📲 Instalar como aplicativo</strong>
+          <span style="font-size:0.78rem; color:var(--text-muted);">Adiciona o ícone do frasco na tela inicial e ativa o uso em tela cheia offline.</span>
+          <button type="button" class="btn-main" id="btn-install-pwa-settings">Instalar na tela inicial</button>
+        </div>
+
+        <div style="background:var(--surface-dim); border:1.5px solid var(--border-strong); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <strong style="font-size:0.86rem;">🤖 Chave da IA (Gemini)</strong>
+            <span id="ai-key-status" style="font-size:0.7rem; font-weight:700; color:var(--accent-dark);">Não configurada</span>
+          </div>
+          <span style="font-size:0.76rem; color:var(--text-muted);">Salva apenas neste celular (nunca vai no HTML exportado). Crie grátis em <strong>aistudio.google.com/apikey</strong>.</span>
+          <div style="display:flex; gap:6px;">
+            <input class="f-in" id="ai-key-input" type="password" placeholder="Cole sua chave AIza..." autocomplete="off">
+            <button type="button" class="btn-ghost" id="btn-save-ai-key" style="min-height:40px; padding:0 12px;">Salvar</button>
+          </div>
+        </div>
+
+        <div style="background:var(--accent-soft); border:1.5px solid var(--accent); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+          <strong style="font-size:0.86rem;">Compartilhar com meus dados salvos</strong>
+          <span style="font-size:0.78rem; color:var(--text-muted);">Baixa uma cópia limpa deste arquivo HTML com todos os seus perfumes, marcas e ocasiões gravados no código.</span>
+          <button type="button" class="btn-main" id="btn-export-html">💾 Baixar HTML configurado</button>
+        </div>
+
+        <div>
+          <span class="sec-lbl">Marcas pré-registradas</span>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <input class="f-in" id="new-brand-in" type="text" placeholder="Ex: Zara, Giovanna Baby">
+            <button type="button" class="btn-ghost" id="btn-add-brand">＋</button>
+          </div>
+          <div class="manage-pills" id="brands-list"></div>
+        </div>
+
+        <div style="padding-top:10px; border-top:1px solid var(--border);">
+          <span class="sec-lbl">Ocasiões / Prateleiras</span>
+          <div class="form-grid" style="margin-top:6px;">
+            <input class="f-in" id="new-zone-name" type="text" placeholder="Ex: Academia">
+            <input class="f-in" id="new-zone-ico" type="text" placeholder="Emoji" value="💪">
+          </div>
+          <button type="button" class="btn-ghost" id="btn-add-zone" style="width:100%; margin-top:6px;">＋ Adicionar ocasião</button>
+          <div class="manage-pills" id="zones-list"></div>
+        </div>
+
+        <div style="padding-top:10px; border-top:1px solid var(--border);">
+          <span class="sec-lbl">Lugares / Ambientes</span>
+          <div class="form-grid" style="margin-top:6px;">
+            <input class="f-in" id="new-env-name" type="text" placeholder="Ex: Escritório">
+            <input class="f-in" id="new-env-ico" type="text" placeholder="Emoji" value="💼">
+            <select class="f-sel" id="new-env-mode" style="grid-column:1/-1;">
+              <option value="min">Usar borrifadas mínimas</option>
+              <option value="mid">Usar borrifadas médias</option>
+              <option value="max">Usar borrifadas máximas</option>
+            </select>
+          </div>
+          <button type="button" class="btn-ghost" id="btn-add-env" style="width:100%; margin-top:6px;">＋ Adicionar lugar</button>
+          <div class="manage-pills" id="envs-list"></div>
+        </div>
+
+        <div style="padding-top:10px; border-top:1px solid var(--border);">
+          <button type="button" class="btn-red" id="btn-reset-defaults" style="width:100%;">↺ Restaurar coleção padrão</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal PDF A4 -->
+  <div class="overlay center-desktop" id="pdf-overlay" role="dialog" aria-modal="true">
+    <div class="sheet" style="max-width:430px;">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <strong style="font-family:var(--ff-display); font-size:1.15rem;">Gerar PDF A4 (Tema Claro)</strong>
+        <button type="button" class="icon-btn" id="close-pdf" style="width:36px; height:36px; font-size:0.9rem;" aria-label="Fechar">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="pdf-env-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <button type="button" class="btn-main" id="btn-pdf-download">⬇️ Baixar arquivo PDF A4</button>
+        <button type="button" class="btn-ghost" id="btn-pdf-print" style="width:100%;">🖨️ Imprimir / Salvar pelo navegador</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Scanner Inteligente (Foto + Código de Barras + IA) -->
+  <div class="overlay center-desktop top-layer" id="scanner-overlay" role="dialog" aria-modal="true">
+    <div class="sheet" style="max-width:520px;">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <strong style="font-family:var(--ff-display); font-size:1.15rem;">📷 Scanner Inteligente</strong>
+        <button type="button" class="icon-btn" id="close-scanner" style="width:36px; height:36px; font-size:0.9rem;" aria-label="Fechar">✕</button>
+      </div>
+      <div class="sheet-body">
+        <!-- Aviso de chave API caso ainda não configurada -->
+        <div class="ai-key-box" id="scan-key-setup" style="display:none;">
+          <strong style="font-size:0.84rem;">Configure sua chave gratuita do Gemini (1ª vez)</strong>
+          <span style="font-size:0.76rem; color:var(--text-muted);">Gere grátis em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent-dark); font-weight:700;">aistudio.google.com/apikey</a> e cole abaixo. Fica salva só no seu celular.</span>
+          <div style="display:flex; gap:6px;">
+            <input class="f-in" id="scan-key-input" type="password" placeholder="Cole sua chave AIza..." autocomplete="off">
+            <button type="button" class="btn-main" id="btn-scan-save-key" style="width:auto; min-height:40px; padding:0 14px;">Salvar</button>
+          </div>
+        </div>
+
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn is-on" data-stab="photo">📸 Foto do Frasco</button>
+          <button type="button" class="tab-btn" data-stab="barcode">🏷️ Código de Barras</button>
+        </div>
+
+        <!-- Aba Foto -->
+        <div id="scan-photo-tab" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="scan-dropzone" id="scan-dropzone">
+            <img id="scan-preview-img" class="scan-preview-img" alt="Prévia do perfume">
+            <div id="scan-placeholder" style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+              <span style="font-size:2.2rem;">📸</span>
+              <strong style="font-size:0.9rem;">Tire foto do frasco ou da caixa</strong>
+              <span style="font-size:0.76rem; color:var(--text-muted);">A IA identifica o perfume, pesquisa as notas, calcula as borrifadas e desenha o frasco igualzinho.</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <label class="btn-main" style="width:auto; cursor:pointer; padding:0 16px;">
+                📷 Abrir Câmera
+                <input type="file" id="scan-cam-input" accept="image/*" capture="environment" style="display:none;">
+              </label>
+              <label class="btn-ghost" style="cursor:pointer;">
+                🖼️ Galeria
+                <input type="file" id="scan-file-input" accept="image/*" style="display:none;">
+              </label>
+            </div>
+          </div>
+
+          <div class="f-field">
+            <label class="f-lbl" for="scan-hint">Dica extra (opcional — ex: se o rótulo estiver apagado)</label>
+            <input class="f-in" id="scan-hint" type="text" placeholder="Ex: Natura Kaiak Aero 100ml">
+          </div>
+
+          <button type="button" class="btn-main" id="btn-run-photo-ai">✨ Identificar e preencher ficha</button>
+        </div>
+
+        <!-- Aba Código de Barras -->
+        <div id="scan-barcode-tab" style="display:none; flex-direction:column; gap:10px;">
+          <div class="cam-stage" id="barcode-cam-stage">
+            <video id="barcode-video" playsinline muted></video>
+            <div class="cam-laser"></div>
+            <span id="barcode-cam-msg" style="position:absolute; color:#fff; font-size:0.82rem; font-weight:700; text-align:center; padding:12px;">Toque abaixo para ligar a câmera</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn-ghost" id="btn-start-barcode">🎥 Ligar Câmera</button>
+            <button type="button" class="btn-ghost" id="btn-stop-barcode">⏹️ Parar</button>
+          </div>
+          <div class="f-field">
+            <label class="f-lbl" for="barcode-manual">Código de barras (EAN) lido ou digitado</label>
+            <input class="f-in" id="barcode-manual" type="text" inputmode="numeric" placeholder="Ex: 7891033730018">
+          </div>
+          <button type="button" class="btn-main" id="btn-run-barcode-ai">✨ Pesquisar código com IA</button>
+        </div>
+
+        <div class="ai-loading" id="ai-loading">
+          <div class="spinner"></div>
+          <span id="ai-loading-text">Analisando frasco e notas olfativas...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="print-report"></div>
+
+  <script>
+    /* ==========================================================================
+       1. CATÁLOGOS E DADOS PADRÃO (COM CONCENTRAÇÃO REAL DE CADA FRAGRÂNCIA)
+       ========================================================================== */
+    const DEFAULT_BRANDS = [
+      "Al Wataniah", "Armaf", "Avon", "Azzaro", "Bvlgari", "Calvin Klein", "Carolina Herrera",
+      "Chanel", "Dior", "Dolce & Gabbana", "Eudora", "Giorgio Armani", "Giovanna Baby",
+      "Granado", "Hinode", "Hugo Boss", "Jean Paul Gaultier", "Jequiti", "Jequiti Kids",
+      "Johnson's", "Lacoste", "Lancôme", "Lattafa", "Mahogany", "Mary Kay", "Natura",
+      "O Boticário", "O.U.i", "Paco Rabanne", "Phebo", "Versace", "We Pink", "Yves Saint Laurent", "Zara"
+    ];
+
+    const DEFAULT_ZONES = [
+      { id: "calor", name: "Dia a dia e Calor", short: "Calor", icon: "☀️", range: "4–7 borrif." },
+      { id: "arlivre", name: "Ar livre e Roça", short: "Ar livre", icon: "🌿", range: "6–8 borrif." },
+      { id: "ameno", name: "Casual e Ameno", short: "Casual", icon: "🌤️", range: "3–6 borrif." },
+      { id: "formal", name: "Importante", short: "Formal", icon: "👔", range: "2–4 borrif." },
+      { id: "noite", name: "Noite e Festas", short: "Noite", icon: "🌙", range: "2–5 borrif." }
+    ];
+
+    const DEFAULT_ENVS = [
+      { id: "fechado", label: "Local Fechado", icon: "🏢", mode: "min" },
+      { id: "aberto", label: "Ar Livre", icon: "🌳", mode: "max" }
+    ];
+
+    const DEFAULT_PERFUMES = [
+      {
+        marca: "We Pink", nome: "VF Aqua", concentracao: "Colônia", zona_id: "calor", genero: "Feminino", idade: "Adulto",
+        piramide: { topo: "Notas solares e acordes aquáticos", coracao: "Jasmim e peônia", base: "Patchouli e âmbar" },
+        dica: "Leve, luminoso e confortável para a rotina em clima quente.",
+        min: 4, max: 6, pontos: "Laterais do pescoço, nuca e pulsos",
+        spots: { neck: true, nape: true, chest: false, wrist: true },
+        bottle: { shape: "round", capStyle: "standard", cap: "#d4af37", c1: "#38bdf8", c2: "#0284c7", lblBg: "#ffffff", label: "VF" }
+      },
+      {
+        marca: "Natura", nome: "Kaiak", concentracao: "Colônia", zona_id: "calor", genero: "Masculino", idade: "Adulto",
+        piramide: { topo: "Bergamota, limão e notas aquáticas", coracao: "Manjericão, flor de laranjeira e gerânio", base: "Musgo de carvalho e almíscar" },
+        dica: "Ótimo para revezar com o VF Aqua; colônia fresca evapora mais rápido no calor.",
+        min: 5, max: 7, pontos: "Laterais do pescoço, nuca, clavícula e pulsos",
+        spots: { neck: true, nape: true, chest: true, wrist: true },
+        bottle: { shape: "tall", capStyle: "wide", cap: "#0f172a", c1: "#0ea5e9", c2: "#0369a1", lblBg: "#f97316", label: "K" }
+      },
+      {
+        marca: "Eudora", nome: "H Flow", concentracao: "Colônia", zona_id: "calor", genero: "Masculino", idade: "Adulto",
+        piramide: { topo: "Sal marinho e acordes cítricos", coracao: "Alecrim e notas aromáticas", base: "Madeiras claras e minerais" },
+        dica: "O acorde salgado e mineral rende muito melhor em temperaturas altas.",
+        min: 4, max: 6, pontos: "Laterais do pescoço, nuca e atrás das orelhas",
+        spots: { neck: true, nape: true, chest: false, wrist: false },
+        bottle: { shape: "square", capStyle: "slim", cap: "#1e293b", c1: "#06b6d4", c2: "#155e75", lblBg: "#0f172a", label: "H" }
+      },
+      {
+        marca: "Granado", nome: "Cardamomo e Gerânio", concentracao: "Colônia", zona_id: "arlivre", genero: "Unissex", idade: "Adulto",
+        piramide: { topo: "Cardamomo e saída cítrica fresca", coracao: "Gerânio e ervas botânicas", base: "Cedro e fundo almiscarado limpo" },
+        dica: "Colônia natural refrescante para ambiente aberto e calor; aceita reaplicação.",
+        min: 6, max: 8, pontos: "Pescoço, nuca, peito/camisa e antebraços",
+        spots: { neck: true, nape: true, chest: true, wrist: true },
+        bottle: { shape: "apothecary", capStyle: "wood", cap: "#8b5a2b", c1: "#10b981", c2: "#047857", lblBg: "#fef3c7", label: "G" }
+      },
+      {
+        marca: "O Boticário", nome: "Clash", concentracao: "Colônia", zona_id: "ameno", genero: "Masculino", idade: "Adulto",
+        piramide: { topo: "Notas geladas e frescor cítrico", coracao: "Ervas aromáticas modernas", base: "Vetiver e madeiras limpas" },
+        dica: "Saída moderna e descontraída; use 4 em local fechado e até 6 ao ar livre.",
+        min: 4, max: 6, pontos: "Laterais do pescoço, nuca e pulsos",
+        spots: { neck: true, nape: true, chest: false, wrist: true },
+        bottle: { shape: "angular", capStyle: "t_bar", cap: "#1e293b", c1: "#6366f1", c2: "#312e81", lblBg: "#ffffff", label: "C" }
+      },
+      {
+        marca: "Mary Kay", nome: "Authentic Hero", concentracao: "Colônia", zona_id: "ameno", genero: "Masculino", idade: "Adulto",
+        piramide: { topo: "Maçã verde e toranja fresca", coracao: "Canela e lavanda aromática", base: "Âmbar e madeiras secas" },
+        dica: "O toque quente de canela e o fundo ambarado se saem melhor em clima ameno.",
+        min: 3, max: 5, pontos: "Laterais do pescoço, atrás das orelhas e 1 no peito ou pulso",
+        spots: { neck: true, nape: true, chest: true, wrist: true },
+        bottle: { shape: "trapezoid", capStyle: "standard", cap: "#475569", c1: "#64748b", c2: "#1e293b", lblBg: "#0f172a", label: "AH" }
+      },
+      {
+        marca: "Versace", nome: "Blue Jeans", concentracao: "EDT", zona_id: "ameno", genero: "Masculino", idade: "Adulto",
+        piramide: { topo: "Cítricos, anis, manjericão e bergamota", coracao: "Lavanda, gerânio e jasmim", base: "Baunilha, sândalo e fava tonka" },
+        dica: "Perfil casual e nostálgico ideal para passeios de fim de tarde.",
+        min: 3, max: 4, pontos: "Laterais do pescoço e nuca (evitar excesso perto do nariz)",
+        spots: { neck: true, nape: true, chest: false, wrist: false },
+        bottle: { shape: "cola", capStyle: "atomizer", cap: "#cbd5e1", c1: "#2563eb", c2: "#1e3a8a", lblBg: "#dc2626", label: "BJ" }
+      },
+      {
+        marca: "O.U.i", nome: "Le Flâneur 020", concentracao: "EDP", zona_id: "formal", genero: "Masculino", idade: "Adulto",
+        piramide: { topo: "Bergamota e pimenta rosa", coracao: "Aromáticos elegantes e notas especiadas", base: "Patchouli e âmbar amadeirado" },
+        dica: "Eau de Parfum elegante e sóbrio feito para reuniões e eventos importantes.",
+        min: 2, max: 4, pontos: "Laterais do pescoço e nuca ou peito sob a camisa",
+        spots: { neck: true, nape: true, chest: true, wrist: false },
+        bottle: { shape: "cylinder", capStyle: "sphere", cap: "#b45309", c1: "#92400e", c2: "#451a03", lblBg: "#fafaf9", label: "020" }
+      },
+      {
+        marca: "Jequiti", nome: "Portioli Gold", concentracao: "Colônia", zona_id: "noite", genero: "Masculino", idade: "Adulto",
+        piramide: { topo: "Saída aromática e especiarias quentes", coracao: "Canela e noz-moscada", base: "Baunilha e âmbar adocicado" },
+        dica: "Perfeito para noites comuns e jantares; especiarias doces pedem clima mais fresco.",
+        min: 4, max: 5, pontos: "Laterais do pescoço, nuca e peito/pulsos",
+        spots: { neck: true, nape: true, chest: true, wrist: true },
+        bottle: { shape: "hex", capStyle: "crown", cap: "#d97706", c1: "#f59e0b", c2: "#92400e", lblBg: "#1c1917", label: "PG" }
+      },
+      {
+        marca: "Al Wataniah", nome: "Attar Al Wesal", concentracao: "EDP", zona_id: "noite", genero: "Unissex", idade: "Adulto",
+        piramide: { topo: "Pera, lavanda e hortelã", coracao: "Canela e sálvia especiada", base: "Baunilha preta, âmbar e patchouli" },
+        dica: "Projeção e dulçor altos; reserve para festas e noites marcantes (máx. 3 borrifadas).",
+        min: 2, max: 3, pontos: "Laterais do pescoço e nuca (2 em locais fechados)",
+        spots: { neck: true, nape: true, chest: false, wrist: false },
+        bottle: { shape: "oud", capStyle: "dome", cap: "#1e293b", c1: "#334155", c2: "#020617", lblBg: "#fbbf24", label: "AW" }
+      }
+    ];
+
+    const SHAPES = [
+      { id: "square", name: "Quadrado" }, { id: "tall", name: "Alto" },
+      { id: "round", name: "Redondo" }, { id: "cola", name: "Acinturado" },
+      { id: "apothecary", name: "Boticário" }, { id: "oud", name: "Árabe" },
+      { id: "angular", name: "Angular" }, { id: "cylinder", name: "Cilindro" },
+      { id: "trapezoid", name: "Trapézio" }, { id: "hex", name: "Hexágono" },
+      { id: "diamond", name: "Diamante" }, { id: "amphora", name: "Gota" },
+      { id: "hipflask", name: "Cantil" }, { id: "heart", name: "Coração" },
+      { id: "flat", name: "Bolso" }, { id: "sculpt", name: "Torre" }
+    ];
+
+    const CAPS = [
+      { id: "standard", name: "Reta" }, { id: "sphere", name: "Esfera" },
+      { id: "crown", name: "Coroa" }, { id: "dome", name: "Cúpula" },
+      { id: "wood", name: "Madeira" }, { id: "atomizer", name: "Spray" },
+      { id: "t_bar", name: "Barra T" }, { id: "crystal", name: "Cristal" },
+      { id: "ring", name: "Argola" }, { id: "wide", name: "Larga" },
+      { id: "slim", name: "Fina" }, { id: "bow", name: "Laço" }
+    ];
+
+    const COLOR_SWATCHES = [
+      "#38bdf8", "#0284c7", "#2563eb", "#1e3a8a", "#06b6d4",
+      "#10b981", "#047857", "#84cc16", "#f59e0b", "#b45309",
+      "#dc2626", "#f43f5e", "#ec4899", "#a855f7", "#6366f1",
+      "#64748b", "#334155", "#0f172a", "#d4af37", "#ffffff"
+    ];
+
+    const GRADIENT_PRESETS = [
+      { name: "Oceano", c1: "#38bdf8", c2: "#0369a1", cap: "#0f172a", lbl: "#ffffff" },
+      { name: "Floresta", c1: "#34d399", c2: "#065f46", cap: "#8b5a2b", lbl: "#fef3c7" },
+      { name: "Ouro", c1: "#fbbf24", c2: "#92400e", cap: "#d97706", lbl: "#1c1917" },
+      { name: "Noite", c1: "#475569", c2: "#020617", cap: "#d4af37", lbl: "#fbbf24" },
+      { name: "Rubi", c1: "#fb7185", c2: "#9f1239", cap: "#1e293b", lbl: "#ffffff" },
+      { name: "Lavanda", c1: "#a78bfa", c2: "#4c1d95", cap: "#e2e8f0", lbl: "#ffffff" },
+      { name: "Bebê", c1: "#7dd3fc", c2: "#38bdf8", cap: "#fde047", lbl: "#ffffff" }
+    ];
+
+    /* ==========================================================================
+       2. SEGURANÇA, SANITIZAÇÃO & UTILITÁRIOS
+       ========================================================================== */
+    const STORAGE_KEY = "atelier-perfumes-v8";
+    let svgSeq = 0;
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeHex(val, fallback = "#38bdf8") {
+      const s = String(val || "").trim();
+      return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : fallback;
+    }
+
+    function hexToRgb(hex) {
+      const h = sanitizeHex(hex).slice(1);
+      return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)];
+    }
+
+    function darkenHex(hex, factor = 0.58) {
+      const [r, g, b] = hexToRgb(hex);
+      const toH = n => Math.max(0, Math.min(255, Math.round(n * factor))).toString(16).padStart(2, "0");
+      return `#${toH(r)}${toH(g)}${toH(b)}`;
+    }
+
+    function autoTextContrast(hex) {
+      const [r, g, b] = hexToRgb(hex);
+      return ((r * 299 + g * 587 + b * 114) / 1000) >= 145 ? "#181410" : "#ffffff";
+    }
+
+    function normalizePerfume(p, fallbackZoneId) {
+      const minV = Math.max(1, Math.min(8, parseInt(p.min, 10) || 3));
+      const maxV = Math.max(minV, Math.min(8, parseInt(p.max, 10) || 5));
+      const b = p.bottle || {};
+      const sp = p.spots || {};
+      return {
+        marca: String(p.marca || "Marca").trim(),
+        nome: String(p.nome || "Perfume").trim(),
+        concentracao: String(p.concentracao || "EDT").trim(),
+        zona_id: String(p.zona_id || fallbackZoneId),
+        genero: ["Masculino", "Feminino", "Unissex"].includes(p.genero) ? p.genero : "Unissex",
+        idade: ["Adulto", "Infantil"].includes(p.idade) ? p.idade : "Adulto",
+        piramide: {
+          topo: String((p.piramide && p.piramide.topo) || "Saída fresca").trim(),
+          coracao: String((p.piramide && p.piramide.coracao) || "Corpo equilibrado").trim(),
+          base: String((p.piramide && p.piramide.base) || "Fundo suave").trim()
+        },
+        dica: String(p.dica || "Aplicar na pele limpa e hidratada.").trim(),
+        min: minV,
+        max: maxV,
+        pontos: String(p.pontos || spotsToText(sp)).trim(),
+        spots: { neck: !!sp.neck, nape: !!sp.nape, chest: !!sp.chest, wrist: !!sp.wrist },
+        bottle: {
+          shape: SHAPES.some(x => x.id === b.shape) ? b.shape : "square",
+          capStyle: CAPS.some(x => x.id === b.capStyle) ? b.capStyle : "standard",
+          c1: sanitizeHex(b.c1 || b.liquid, "#38bdf8"),
+          c2: sanitizeHex(b.c2 || b.liquid2, "#0284c7"),
+          cap: sanitizeHex(b.cap, "#1e293b"),
+          lblBg: sanitizeHex(b.lblBg || b.labelBg, "#ffffff"),
+          label: String(b.label || b.labelText || "P").trim().slice(0, 4).toUpperCase() || "P"
+        }
+      };
+    }
+
+    function normalizeData(raw) {
+      const zones = (raw && Array.isArray(raw.zones) && raw.zones.length)
+        ? raw.zones.map(z => ({ id: String(z.id || ("z_" + Date.now())), name: String(z.name || "Ocasião"), short: String(z.short || z.name || "Ocasião"), icon: String(z.icon || "✨"), range: String(z.range || "3–5 borrif.") }))
+        : JSON.parse(JSON.stringify(DEFAULT_ZONES));
+      const envs = (raw && Array.isArray(raw.envs) && raw.envs.length)
+        ? raw.envs.map(e => ({ id: String(e.id || ("e_" + Date.now())), label: String(e.label || "Local"), icon: String(e.icon || "📍"), mode: ["min","mid","max"].includes(e.mode) ? e.mode : "min" }))
+        : JSON.parse(JSON.stringify(DEFAULT_ENVS));
+      const brands = (raw && Array.isArray(raw.brands) && raw.brands.length)
+        ? Array.from(new Set(raw.brands.map(b => String(b || "").trim()).filter(Boolean)))
+        : DEFAULT_BRANDS.slice();
+      const fallbackZ = zones[0].id;
+      const perfumes = (raw && Array.isArray(raw.perfumes) && raw.perfumes.length)
+        ? raw.perfumes.map(p => normalizePerfume(p, fallbackZ))
+        : JSON.parse(JSON.stringify(DEFAULT_PERFUMES));
+      return { updatedAt: (raw && raw.updatedAt) ? raw.updatedAt : 0, perfumes, zones, envs, brands };
+    }
+
+    function addBrandUnique(brand) {
+      const clean = (brand || "").trim();
+      if (!clean) return;
+      if (!DATA.brands.some(b => b.toLowerCase() === clean.toLowerCase())) DATA.brands.push(clean);
+    }
+
+    function spotsToText(spots) {
+      const pts = [];
+      if (spots.neck) pts.push("laterais do pescoço");
+      if (spots.nape) pts.push("nuca");
+      if (spots.chest) pts.push("peito");
+      if (spots.wrist) pts.push("pulsos");
+      const raw = pts.length ? pts.join(", ") : "laterais do pescoço";
+      return raw.charAt(0).toUpperCase() + raw.slice(1);
+    }
+
+    function loadData() {
+      let seed = null;
+      try { seed = JSON.parse(document.getElementById("app-data-seed").textContent || "null"); } catch (e) {}
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) {}
+
+      if (saved && Array.isArray(saved.perfumes)) {
+        const seedTs = (seed && seed.updatedAt) ? seed.updatedAt : 0;
+        const savedTs = saved.updatedAt || 0;
+        if (!seed || savedTs >= seedTs) return normalizeData(saved);
+      }
+      if (seed && Array.isArray(seed.perfumes)) return normalizeData(seed);
+      return normalizeData(null);
+    }
+
+    let DATA = loadData();
+    function persist() {
+      DATA.updatedAt = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA)); } catch (e) {}
+    }
+
+    const state = {
+      filter: "todos",
+      envId: DATA.envs[0] ? DATA.envs[0].id : "fechado",
+      search: "",
+      selectedIdx: 0,
+      pyrTier: "topo",
+      colorTarget: "c1",
+      lastDeleted: null,
+      studio: { shape: "square", capStyle: "standard", c1: "#38bdf8", c2: "#0284c7", cap: "#1e293b", lblBg: "#ffffff", label: "P" }
+    };
+
+    function toast(msg, withUndo = false) {
+      const el = document.getElementById("toast");
+      el.innerHTML = `<span>${esc(msg)}</span>${withUndo ? `<button type="button" class="toast-undo" id="btn-undo-del">Desfazer</button>` : ""}`;
+      el.classList.add("is-show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove("is-show"), withUndo ? 4500 : 2500);
+    }
+
+    function getZone(id) { return DATA.zones.find(z => z.id === id) || DATA.zones[0]; }
+    function getEnv(id) { return DATA.envs.find(e => e.id === id) || DATA.envs[0]; }
+    function getTarget(p, env) {
+      if (!env || env.mode === "min") return p.min;
+      if (env.mode === "max") return p.max;
+      return Math.round((p.min + p.max) / 2);
+    }
+
+    /* ==========================================================================
+       3. GERADOR VETORIAL DE FRASCOS (CLIPPATH + TAMPAS COLORÍVEIS + CONTRASTE)
+       ========================================================================== */
+    function buildBottleSVG(b, w = 64, h = 84) {
+      const idNum = ++svgSeq;
+      const gradId = "bg" + idNum;
+      const clipId = "bc" + idNum;
+      const c1 = sanitizeHex(b.c1 || b.liquid, "#38bdf8");
+      const c2 = sanitizeHex(b.c2 || b.liquid2, "#0284c7");
+      const cap = sanitizeHex(b.cap, "#1e293b");
+      const lblBg = sanitizeHex(b.lblBg || b.labelBg, "#ffffff");
+      const lblFg = autoTextContrast(lblBg);
+      const nozzleFg = autoTextContrast(cap);
+      const lbl = esc((b.label || b.labelText || "").slice(0, 4).toUpperCase());
+      const cs = b.capStyle || "standard";
+      const sh = b.shape || "square";
+
+      const neck = `<rect x="25" y="17" width="10" height="18" fill="#cbd5e1"/><rect x="23.5" y="20" width="13" height="2.8" rx="1" fill="#94a3b8"/>`;
+
+      let bodyGeom = `<rect x="12" y="24" width="36" height="49" rx="6"/>`;
+      let lblY = 40;
+      if (sh === "tall") { bodyGeom = `<rect x="16" y="23" width="28" height="50" rx="5"/>`; }
+      else if (sh === "round") { bodyGeom = `<circle cx="30" cy="49" r="22"/>`; lblY = 41; }
+      else if (sh === "cola") { bodyGeom = `<path d="M22 23 C17 34, 15 41, 18 54 C19 63, 20 69, 22 73 L38 73 C40 69, 41 63, 42 54 C45 41, 43 34, 38 23 Z"/>`; }
+      else if (sh === "apothecary") { bodyGeom = `<path d="M23 23 L37 23 Q48 27 48 39 L48 69 Q48 73 44 73 L16 73 Q12 73 12 69 L12 39 Q12 27 23 23 Z"/>`; lblY = 41; }
+      else if (sh === "oud") { bodyGeom = `<path d="M16 24 L44 24 Q49 24 49 30 L47 68 Q47 73 42 73 L18 73 Q13 73 13 68 L11 30 Q11 24 16 24 Z"/>`; }
+      else if (sh === "angular") { bodyGeom = `<path d="M16 23 L44 23 L49 48 L43 73 L17 73 L11 48 Z"/>`; }
+      else if (sh === "cylinder") { bodyGeom = `<rect x="17" y="23" width="26" height="50" rx="13"/>`; }
+      else if (sh === "trapezoid") { bodyGeom = `<polygon points="18,23 42,23 50,73 10,73"/>`; lblY = 43; }
+      else if (sh === "hex") { bodyGeom = `<polygon points="30,22 48,33 48,62 30,74 12,62 12,33"/>`; }
+      else if (sh === "diamond") { bodyGeom = `<polygon points="30,22 52,47 30,74 8,47"/>`; lblY = 39; }
+      else if (sh === "amphora") { bodyGeom = `<path d="M26 23 Q12 42 12 55 A18 18 0 0 0 48 55 Q48 42 34 23 Z"/>`; lblY = 46; }
+      else if (sh === "hipflask") { bodyGeom = `<rect x="9" y="28" width="42" height="45" rx="15"/>`; lblY = 42; }
+      else if (sh === "heart") { bodyGeom = `<path d="M30 73 C14 60 8 48 10 36 C12 26 22 23 30 32 C38 23 48 26 50 36 C52 48 46 60 30 73 Z"/>`; lblY = 40; }
+      else if (sh === "flat") { bodyGeom = `<rect x="10" y="30" width="40" height="43" rx="4"/>`; lblY = 43; }
+      else if (sh === "sculpt") { bodyGeom = `<path d="M20 23 L40 23 L44 38 L40 52 L45 73 L15 73 L20 52 L16 38 Z"/>`; }
+
+      let capSvg = `<rect x="21" y="7" width="18" height="11" rx="2.5" fill="${cap}"/>`;
+      let overBodySvg = "";
+      if (cs === "sphere") { capSvg = `<circle cx="30" cy="12" r="7.5" fill="${cap}"/><circle cx="27.5" cy="9.5" r="2.2" fill="#ffffff" opacity="0.28"/>`; }
+      else if (cs === "crown") { capSvg = `<polygon points="18,17 20,7 25,12 30,5 35,12 40,7 42,17" fill="${cap}"/><rect x="18" y="16" width="24" height="3" rx="1" fill="#fbbf24"/>`; }
+      else if (cs === "dome") { capSvg = `<path d="M19 18 Q30 2 41 18 Z" fill="${cap}"/><rect x="19" y="16" width="22" height="3" fill="#d4af37"/>`; }
+      else if (cs === "wood") { capSvg = `<rect x="19" y="6" width="22" height="13" rx="3" fill="${cap}"/><line x1="19" y1="9.5" x2="41" y2="9.5" stroke="rgba(255,255,255,0.16)" stroke-width="1"/><line x1="19" y1="13.5" x2="41" y2="13.5" stroke="rgba(0,0,0,0.28)" stroke-width="1"/>`; }
+      else if (cs === "atomizer") { capSvg = `<rect x="24" y="10" width="12" height="9" rx="2" fill="${cap}"/><circle cx="30" cy="14" r="2" fill="${nozzleFg}" opacity="0.85"/>`; }
+      else if (cs === "t_bar") { capSvg = `<rect x="13" y="6" width="34" height="6" rx="2.5" fill="${cap}"/><rect x="25" y="12" width="10" height="6" fill="${cap}"/>`; }
+      else if (cs === "crystal") { capSvg = `<polygon points="30,4 40,12 36,19 24,19 20,12" fill="${cap}" opacity="0.92"/><polygon points="30,4 35,12 30,19 25,12" fill="#ffffff" opacity="0.32"/>`; }
+      else if (cs === "ring") { capSvg = `<circle cx="30" cy="11.5" r="6.2" fill="none" stroke="${cap}" stroke-width="3.2"/>`; }
+      else if (cs === "wide") { capSvg = `<rect x="15" y="7" width="30" height="12" rx="3" fill="${cap}"/>`; }
+      else if (cs === "slim") { capSvg = `<rect x="24" y="5" width="12" height="14" rx="2" fill="${cap}"/>`; }
+      else if (cs === "bow") {
+        capSvg = `<rect x="23" y="8" width="14" height="10" rx="3" fill="${cap}"/>`;
+        overBodySvg = `<path d="M23 20 Q12 14 14 23 Q20 25 30 21 Q40 25 46 23 Q48 14 37 20 Z" fill="#f43f5e"/>`;
+      }
+
+      const labelBlock = lbl ? `
+        <rect x="19" y="${lblY}" width="22" height="16.5" rx="3.5" fill="${lblBg}" opacity="0.96"/>
+        <text x="30" y="${lblY + 11.5}" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="8.6" font-weight="800" fill="${lblFg}">${lbl}</text>
+      ` : "";
+
+      const styledBody = bodyGeom.replace("/>", ` fill="url(#${gradId})" stroke="rgba(0,0,0,0.18)" stroke-width="1.2" stroke-linejoin="round"/>`);
+
+      return `
+        <svg viewBox="0 0 60 78" width="${w}" height="${h}" style="display:block;" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+            <clipPath id="${clipId}">${bodyGeom}</clipPath>
+          </defs>
+          ${neck}
+          ${capSvg}
+          ${styledBody}
+          <g clip-path="url(#${clipId})">
+            <rect x="15" y="22" width="4" height="52" rx="2" fill="#ffffff" opacity="0.24"/>
+            <rect x="42" y="24" width="2" height="48" rx="1" fill="#ffffff" opacity="0.14"/>
+          </g>
+          ${overBodySvg}
+          ${labelBlock}
+        </svg>
+      `;
+    }
+
+    function buildSilhouetteSVG(spots, size = 120) {
+      return `
+        <svg viewBox="0 0 140 120" width="${size}" height="${Math.round(size * 0.85)}" style="display:block;" aria-hidden="true">
+          <circle cx="70" cy="24" r="14" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <path d="M58 38 L82 38 L84 52 L110 62 L106 108 L92 108 L90 76 L86 112 L54 112 L50 76 L48 108 L34 108 L30 62 L56 52 Z" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5" stroke-linejoin="round"/>
+          <circle cx="58" cy="44" r="5.5" fill="${spots.neck ? 'var(--accent)' : 'var(--border)'}"/>
+          <circle cx="82" cy="44" r="5.5" fill="${spots.neck ? 'var(--accent)' : 'var(--border)'}"/>
+          <circle cx="70" cy="36" r="5.5" fill="${spots.nape ? 'var(--accent)' : 'var(--border)'}"/>
+          <circle cx="70" cy="68" r="5.5" fill="${spots.chest ? 'var(--accent)' : 'var(--border)'}"/>
+          <circle cx="38" cy="100" r="5.5" fill="${spots.wrist ? 'var(--accent)' : 'var(--border)'}"/>
+          <circle cx="102" cy="100" r="5.5" fill="${spots.wrist ? 'var(--accent)' : 'var(--border)'}"/>
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       4. RENDERIZAÇÃO FLUIDA
+       ========================================================================== */
+    function getVisibleIndices() {
+      const q = state.search.trim().toLowerCase();
+      return DATA.perfumes.map((p, i) => ({ p, i })).filter(({ p }) => {
+        if (state.filter !== "todos" && p.zona_id !== state.filter) return false;
+        if (!q) return true;
+        const pir = p.piramide ? `${p.piramide.topo} ${p.piramide.coracao} ${p.piramide.base}` : "";
+        return `${p.marca} ${p.nome} ${p.concentracao || ""} ${p.dica || ""} ${pir}`.toLowerCase().includes(q);
+      }).map(x => x.i);
+    }
+
+    function renderStepControls() {
+      const occEl = document.getElementById("occasion-grid");
+      let html = `
+        <button type="button" class="occ-card ${state.filter === 'todos' ? 'is-active' : ''}" data-occ="todos">
+          <span class="occ-emoji">✨</span>
+          <span class="occ-name">Todos</span>
+          <span class="occ-count">${DATA.perfumes.length} frascos</span>
+        </button>
+      `;
+      DATA.zones.forEach(z => {
+        const cnt = DATA.perfumes.filter(p => p.zona_id === z.id).length;
+        html += `
+          <button type="button" class="occ-card ${state.filter === z.id ? 'is-active' : ''}" data-occ="${esc(z.id)}">
+            <span class="occ-emoji">${esc(z.icon)}</span>
+            <span class="occ-name">${esc(z.short || z.name)}</span>
+            <span class="occ-count">${cnt} ${cnt === 1 ? 'frasco' : 'frascos'}</span>
+          </button>
+        `;
+      });
+      occEl.innerHTML = html;
+
+      document.getElementById("place-row").innerHTML = DATA.envs.map(e => `
+        <button type="button" class="place-btn ${e.id === state.envId ? 'is-active' : ''}" data-place="${esc(e.id)}">
+          <span>${esc(e.icon)}</span><span>${esc(e.label)}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderShelves() {
+      const root = document.getElementById("shelves-root");
+      const envObj = getEnv(state.envId);
+      const visIndices = getVisibleIndices();
+      const visSet = new Set(visIndices);
+      let html = "";
+
+      DATA.zones.forEach(z => {
+        const items = DATA.perfumes.map((p, idx) => ({ p, idx })).filter(x => x.p.zona_id === z.id && visSet.has(x.idx));
+        if (!items.length) return;
+        html += `
+          <section class="shelf-group">
+            <div class="shelf-header">
+              <h2 class="shelf-title"><span>${esc(z.icon)}</span> ${esc(z.name)}</h2>
+              <span class="shelf-hint">Toque no frasco</span>
+            </div>
+            <div class="shelf-stage">
+              <div class="bottles-grid">
+                ${items.map(({ p, idx }) => {
+                  const target = getTarget(p, envObj);
+                  return `
+                    <button type="button" class="bottle-tile ${idx === state.selectedIdx ? 'is-picked' : ''}" data-open-perfume="${idx}">
+                      ${p.idade === "Infantil" ? `<span class="tile-kid-tag">Infantil</span>` : ""}
+                      <div class="bottle-visual">${buildBottleSVG(p.bottle, 72, 94)}</div>
+                      <span class="tile-brand">${esc(p.marca)}</span>
+                      <h3 class="tile-name">${esc(p.nome)}</h3>
+                      <span class="tile-conc">${esc(p.concentracao || "EDT")}</span>
+                      <span class="tile-spray-badge tabular">💧 ${target} borrif.</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              <div class="wood-plank"></div>
+            </div>
+          </section>
+        `;
+      });
+
+      root.innerHTML = html || `
+        <div class="empty-state">
+          <span>Nenhum perfume encontrado para esse filtro.</span>
+          <button type="button" class="btn-ghost" data-act="reset-filters">Ver todos os perfumes</button>
+        </div>
+      `;
+    }
+
+    function renderDetailSheet() {
+      const p = DATA.perfumes[state.selectedIdx] || DATA.perfumes[0];
+      if (!p) return;
+      const z = getZone(p.zona_id);
+      const env = getEnv(state.envId);
+      const target = getTarget(p, env);
+      const vis = getVisibleIndices();
+      const pos = vis.indexOf(state.selectedIdx);
+      document.getElementById("detail-counter").textContent = `${pos >= 0 ? pos + 1 : 1} / ${vis.length || 1}`;
+
+      let drops = "";
+      for (let i = 1; i <= 8; i++) {
+        const cls = i <= target ? "drop-dot is-on" : (i >= p.min && i <= p.max) ? "drop-dot is-range" : "drop-dot";
+        drops += `<span class="${cls}">💧</span>`;
+      }
+
+      const pir = p.piramide || { topo: "Saída fresca", coracao: "Corpo equilibrado", base: "Fundo suave" };
+      const t = state.pyrTier;
+      const tMap = {
+        topo: { lbl: "Topo (Saída)", txt: pir.topo },
+        coracao: { lbl: "Coração (Corpo)", txt: pir.coracao },
+        base: { lbl: "Fundo (Base)", txt: pir.base }
+      };
+
+      document.getElementById("detail-body").innerHTML = `
+        <div class="detail-banner">
+          <div class="detail-bottle-stage">${buildBottleSVG(p.bottle, 72, 96)}</div>
+          <div>
+            <span class="tile-brand">${esc(p.marca)}</span>
+            <h2 class="detail-name">${esc(p.nome)}</h2>
+            <div class="tag-row">
+              <span class="soft-tag">${esc(z.icon)} ${esc(z.name)}</span>
+              <span class="soft-tag">${esc(p.concentracao || "EDT")}</span>
+              <span class="soft-tag">${esc(p.genero || "Unissex")}</span>
+              <span class="soft-tag">${esc(p.idade || "Adulto")}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="spray-hero-box">
+          <span class="sec-lbl" style="color:var(--accent-dark);">Para ${esc(env.label)}</span>
+          <div class="spray-big-num">Use ${target} ${target === 1 ? "borrifada" : "borrifadas"}</div>
+          <div class="spray-drops">${drops}</div>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Faixa segura: de ${p.min} a ${p.max} borrifadas</span>
+        </div>
+
+        <div class="body-box">
+          <span class="sec-lbl">Onde borrifar</span>
+          ${buildSilhouetteSVG(p.spots, 122)}
+          <strong style="font-size:0.84rem; text-align:center;">${esc(p.pontos)}</strong>
+          <span class="apply-tip-mini">Borrife a 15–20 cm da pele hidratada e não esfregue os pulsos.</span>
+        </div>
+
+        <div class="pyr-box">
+          <div class="pyr-top">
+            <span class="sec-lbl">Pirâmide Olfativa</span>
+            <button type="button" class="i-btn" data-act="open-pyr-info" aria-label="Explicar pirâmide">i</button>
+          </div>
+          <div style="display:flex; justify-content:center;">
+            <svg viewBox="0 0 220 120" width="210" height="114">
+              <g data-tier="topo" style="cursor:pointer;" opacity="${t === 'topo' ? 1 : 0.42}">
+                <polygon points="110,6 146,42 74,42" fill="#0284c7" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+                <text x="110" y="33" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="DM Sans, sans-serif">TOPO</text>
+              </g>
+              <g data-tier="coracao" style="cursor:pointer;" opacity="${t === 'coracao' ? 1 : 0.42}">
+                <polygon points="72,45 148,45 182,79 38,79" fill="#7c3aed" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+                <text x="110" y="66" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" font-family="DM Sans, sans-serif">CORAÇÃO</text>
+              </g>
+              <g data-tier="base" style="cursor:pointer;" opacity="${t === 'base' ? 1 : 0.42}">
+                <polygon points="36,82 184,82 214,114 6,114" fill="#d97706" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+                <text x="110" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="DM Sans, sans-serif">FUNDO</text>
+              </g>
+            </svg>
+          </div>
+          <div class="pyr-btns">
+            <button type="button" class="pyr-btn ${t === 'topo' ? 'is-active' : ''}" data-tier="topo">Topo</button>
+            <button type="button" class="pyr-btn ${t === 'coracao' ? 'is-active' : ''}" data-tier="coracao">Coração</button>
+            <button type="button" class="pyr-btn ${t === 'base' ? 'is-active' : ''}" data-tier="base">Fundo</button>
+          </div>
+          <div class="pyr-readout">
+            <div style="font-size:0.7rem; font-weight:800; color:var(--text-subtle); text-transform:uppercase;">${tMap[t].lbl}</div>
+            <div>${esc(tMap[t].txt)}</div>
+          </div>
+        </div>
+
+        <div style="background:var(--surface-dim); border:1px solid var(--border); border-radius:16px; padding:12px;">
+          <span class="sec-lbl">Dica de uso</span>
+          <p style="margin:4px 0 0; font-size:0.88rem;">${esc(p.dica)}</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn-ghost" data-act="edit-perfume">✏️ Editar</button>
+          <button type="button" class="btn-red" data-act="delete-perfume">🗑️ Excluir</button>
+        </div>
+
+        ${vis.length > 1 ? `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn-ghost" data-nav="-1">← Anterior</button>
+            <button type="button" class="btn-ghost" data-nav="1">Próximo →</button>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    // Separado em renderStudioPreview (60fps ao arrastar cor/digitar) e renderStudioStrips (quando muda formato/tampa/preset)
+    function renderStudioPreview() {
+      const s = state.studio;
+      const targetKey = state.colorTarget;
+      const currentColor = sanitizeHex(s[targetKey], "#38bdf8");
+
+      document.getElementById("studio-bottle-live").innerHTML = buildBottleSVG(s, 78, 102);
+
+      const targets = [
+        { k: "c1", lbl: "Topo", val: sanitizeHex(s.c1) },
+        { k: "c2", lbl: "Base", val: sanitizeHex(s.c2) },
+        { k: "cap", lbl: "Tampa", val: sanitizeHex(s.cap) },
+        { k: "lblBg", lbl: "Rótulo", val: sanitizeHex(s.lblBg) }
+      ];
+      document.getElementById("color-target-tabs").innerHTML = targets.map(t => `
+        <button type="button" class="ct-btn ${targetKey === t.k ? 'is-on' : ''}" data-color-target="${t.k}">
+          <span class="ct-dot" style="background:${t.val};"></span><span>${t.lbl}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("liquid-swatches").innerHTML = COLOR_SWATCHES.map(col => `
+        <button type="button" class="swatch-dot ${currentColor === col ? 'is-on' : ''}" data-pick-col="${col}" style="background:${col};" aria-label="Cor ${col}"></button>
+      `).join("");
+
+      document.getElementById("ed-active-color").value = currentColor;
+      document.getElementById("active-color-hex").textContent = currentColor.toUpperCase();
+    }
+
+    function renderStudioStrips() {
+      const s = state.studio;
+      document.getElementById("shape-strip").innerHTML = SHAPES.map(sh => `
+        <button type="button" class="mini-choice ${s.shape === sh.id ? 'is-on' : ''}" data-pick-shape="${sh.id}">
+          ${buildBottleSVG({ ...s, shape: sh.id, label: "" }, 32, 42)}
+          <span>${sh.name}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("cap-strip").innerHTML = CAPS.map(cp => `
+        <button type="button" class="mini-choice ${s.capStyle === cp.id ? 'is-on' : ''}" data-pick-cap="${cp.id}">
+          ${buildBottleSVG({ ...s, capStyle: cp.id, label: "" }, 32, 42)}
+          <span>${cp.name}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("preset-grads").innerHTML = GRADIENT_PRESETS.map((g, idx) => `
+        <button type="button" class="preset-grad-btn" data-pick-grad="${idx}" style="background:linear-gradient(135deg, ${g.c1}, ${g.c2});">${g.name}</button>
+      `).join("");
+    }
+
+    function renderStudioAll() {
+      renderStudioPreview();
+      renderStudioStrips();
+    }
+
+    function renderSettingsLists() {
+      const sortedBrands = Array.from(new Set(DATA.brands)).sort((a, b) => a.localeCompare(b, "pt-BR"));
+      document.getElementById("brands-dl").innerHTML = sortedBrands.map(b => `<option value="${esc(b)}">`).join("");
+      document.getElementById("ed-zona").innerHTML = DATA.zones.map(z => `<option value="${esc(z.id)}">${esc(z.icon)} ${esc(z.name)}</option>`).join("");
+      document.getElementById("brands-list").innerHTML = sortedBrands.map(b => `<span class="m-pill">${esc(b)}<button type="button" data-rm-brand="${esc(b)}" aria-label="Remover">×</button></span>`).join("");
+      document.getElementById("zones-list").innerHTML = DATA.zones.map(z => `<span class="m-pill">${esc(z.icon)} ${esc(z.name)}<button type="button" data-rm-zone="${esc(z.id)}" aria-label="Remover">×</button></span>`).join("");
+      document.getElementById("envs-list").innerHTML = DATA.envs.map(e => `<span class="m-pill">${esc(e.icon)} ${esc(e.label)}<button type="button" data-rm-env="${esc(e.id)}" aria-label="Remover">×</button></span>`).join("");
+    }
+
+    function renderAll() {
+      renderStepControls();
+      renderShelves();
+      renderSettingsLists();
+      if (overlays.detail.classList.contains("is-open")) renderDetailSheet();
+    }
+
+    /* ==========================================================================
+       5. MODAIS, REGRAS DE PERFUMARIA & EXPORTAÇÃO LIMPA
+       ========================================================================== */
+    const overlays = {
+      detail: document.getElementById("detail-overlay"),
+      pyr: document.getElementById("pyr-modal"),
+      editor: document.getElementById("editor-overlay"),
+      settings: document.getElementById("settings-overlay"),
+      pdf: document.getElementById("pdf-overlay"),
+      scanner: document.getElementById("scanner-overlay")
+    };
+
+    function openModal(key) {
+      overlays[key].classList.add("is-open");
+      document.body.classList.add("modal-open");
+    }
+    function closeModal(key) {
+      if (key === "scanner" && typeof stopBarcodeCamera === "function") stopBarcodeCamera();
+      overlays[key].classList.remove("is-open");
+      if (!Object.values(overlays).some(o => o.classList.contains("is-open"))) {
+        document.body.classList.remove("modal-open");
+      }
+    }
+    function closeTopModal() {
+      for (const k of ["scanner", "pyr", "editor", "settings", "pdf", "detail"]) {
+        if (overlays[k].classList.contains("is-open")) { closeModal(k); return; }
+      }
+    }
+
+    function openInfoPopup(kind) {
+      const title = document.getElementById("info-modal-title");
+      const body = document.getElementById("info-modal-body");
+      if (kind === "rule") {
+        title.textContent = "Regras de Ouro da Perfumaria";
+        body.innerHTML = `
+          <div class="explain-card">
+            <strong>Regra Inversa das Borrifadas</strong><br>
+            Perfumes <strong>frescos / cítricos</strong> e lugares abertos pedem <strong>mais borrifadas (até 8)</strong>. Perfumes <strong>doces / intensos</strong> e lugares fechados pedem <strong>menos borrifadas (2 a 3)</strong>.
+          </div>
+          <div class="explain-card green">
+            <strong>Como fazer durar mais na pele</strong><br>
+            • <strong>Não esfregue os pulsos:</strong> o atrito aquece e quebra as moléculas de topo.<br>
+            • <strong>Hidrate antes:</strong> pele hidratada segura o perfume por horas a mais.<br>
+            • <strong>Distância:</strong> borrife a 15–20 cm para criar uma névoa uniforme.
+          </div>
+          <div class="explain-card mid">
+            <strong>Concentrações (do mais leve ao mais forte)</strong><br>
+            Body Splash → Colônia → Eau de Toilette (EDT) → Eau de Parfum (EDP) → Parfum.
+          </div>
+          <button type="button" class="btn-main" data-close-pyr="1">Entendi!</button>
+        `;
+      } else {
+        title.textContent = "O que é a Pirâmide Olfativa?";
+        body.innerHTML = `
+          <div class="explain-card">
+            <strong>1. Topo (Saída) — Moléculas bem pequenas e leves</strong><br>
+            É o primeiro cheiro ao borrifar. Evapora rápido, <strong>projeta forte nos primeiros 15 a 30 minutos</strong> e traz o frescor inicial.
+          </div>
+          <div class="explain-card mid">
+            <strong>2. Coração (Corpo) — Moléculas de tamanho médio</strong><br>
+            É a alma do perfume depois que a saída acalma. <strong>Dura cerca de 2 a 4 horas</strong> com projeção equilibrada no ar.
+          </div>
+          <div class="explain-card bot">
+            <strong>3. Fundo (Base) — Moléculas grandes e pesadas</strong><br>
+            Evaporam bem devagar e seguram o perfume na pele. <strong>Dura de 6 a 12+ horas</strong>, ficando mais rente à pele no final.
+          </div>
+          <button type="button" class="btn-main" data-close-pyr="1">Entendi!</button>
+        `;
+      }
+      openModal("pyr");
+    }
+
+    function openEditor(idx = -1) {
+      renderSettingsLists();
+      document.getElementById("ed-idx").value = String(idx);
+      setEditorTab("single");
+      state.colorTarget = "c1";
+      const form = document.getElementById("perfume-form");
+
+      if (idx >= 0 && DATA.perfumes[idx]) {
+        const p = DATA.perfumes[idx];
+        document.getElementById("editor-title").textContent = "Editar Perfume";
+        document.getElementById("ed-submit").textContent = "Salvar alterações";
+        document.getElementById("editor-tabs").style.display = "none";
+        document.getElementById("ed-marca").value = p.marca;
+        document.getElementById("ed-nome").value = p.nome;
+        document.getElementById("ed-conc").value = p.concentracao || "EDT";
+        document.getElementById("ed-genero").value = p.genero || "Unissex";
+        document.getElementById("ed-idade").value = p.idade || "Adulto";
+        document.getElementById("ed-zona").value = p.zona_id;
+        document.getElementById("ed-min").value = p.min;
+        document.getElementById("ed-max").value = p.max;
+        document.getElementById("ed-topo").value = p.piramide ? p.piramide.topo : "";
+        document.getElementById("ed-coracao").value = p.piramide ? p.piramide.coracao : "";
+        document.getElementById("ed-base").value = p.piramide ? p.piramide.base : "";
+        document.getElementById("ed-dica").value = p.dica || "";
+        document.getElementById("sp-neck").checked = !!p.spots.neck;
+        document.getElementById("sp-nape").checked = !!p.spots.nape;
+        document.getElementById("sp-chest").checked = !!p.spots.chest;
+        document.getElementById("sp-wrist").checked = !!p.spots.wrist;
+        document.getElementById("ed-pontos-custom").value = p.pontos || "";
+        state.studio = {
+          shape: p.bottle.shape || "square",
+          capStyle: p.bottle.capStyle || "standard",
+          c1: sanitizeHex(p.bottle.c1, "#38bdf8"),
+          c2: sanitizeHex(p.bottle.c2, "#0284c7"),
+          cap: sanitizeHex(p.bottle.cap, "#1e293b"),
+          lblBg: sanitizeHex(p.bottle.lblBg, "#ffffff"),
+          label: p.bottle.label || "P"
+        };
+        document.getElementById("ed-label").value = state.studio.label;
+      } else {
+        document.getElementById("editor-title").textContent = "Criar Novo Perfume";
+        document.getElementById("ed-submit").textContent = "Salvar na prateleira";
+        document.getElementById("editor-tabs").style.display = "grid";
+        form.reset();
+        document.getElementById("ed-pontos-custom").value = spotsToText({ neck: true, nape: true, chest: false, wrist: true });
+        state.studio = { shape: "square", capStyle: "standard", c1: "#38bdf8", c2: "#0284c7", cap: "#1e293b", lblBg: "#ffffff", label: "P" };
+        document.getElementById("ed-label").value = "";
+      }
+      renderStudioAll();
+      openModal("editor");
+
+      requestAnimationFrame(() => {
+        const activeShape = document.querySelector("#shape-strip .is-on");
+        if (activeShape) activeShape.scrollIntoView({ inline: "center", block: "nearest" });
+        const activeCap = document.querySelector("#cap-strip .is-on");
+        if (activeCap) activeCap.scrollIntoView({ inline: "center", block: "nearest" });
+      });
+    }
+
+    function setEditorTab(tab) {
+      document.querySelectorAll("[data-etab]").forEach(b => b.classList.toggle("is-on", b.getAttribute("data-etab") === tab));
+      document.getElementById("perfume-form").style.display = tab === "single" ? "flex" : "none";
+      document.getElementById("batch-box").style.display = tab === "batch" ? "flex" : "none";
+    }
+
+    function stepDetail(dir) {
+      const vis = getVisibleIndices();
+      if (vis.length < 2) return;
+      const cur = vis.indexOf(state.selectedIdx);
+      state.selectedIdx = vis[(cur + dir + vis.length) % vis.length];
+      state.pyrTier = "topo";
+      renderShelves();
+      renderDetailSheet();
+      const db = document.getElementById("detail-body");
+      db.scrollTop = 0;
+      db.classList.remove("slide-next", "slide-prev");
+      void db.offsetWidth;
+      db.classList.add(dir > 0 ? "slide-next" : "slide-prev");
+    }
+
+    function exportConfiguredHTML() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector("body").classList.remove("modal-open");
+      clone.querySelectorAll(".overlay.is-open").forEach(o => o.classList.remove("is-open"));
+      const toastEl = clone.querySelector("#toast");
+      if (toastEl) { toastEl.classList.remove("is-show"); toastEl.innerHTML = ""; }
+      clone.querySelectorAll('input[type="password"]').forEach(inp => { inp.value = ""; inp.removeAttribute("value"); });
+      ["shelves-root", "detail-body", "print-report", "studio-bottle-live", "shape-strip", "cap-strip", "occasion-grid", "place-row"].forEach(id => {
+        const n = clone.querySelector("#" + id);
+        if (n) n.innerHTML = "";
+      });
+      DATA.updatedAt = Date.now();
+      const seed = clone.querySelector("#app-data-seed");
+      if (seed) seed.textContent = JSON.stringify(DATA).replace(/<\//g, "<\\/");
+      const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "Atelier_Perfumes_Configurado.html";
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      toast("HTML limpo salvo com todos os seus perfumes!");
+    }
+
+    /* ==========================================================================
+       6. EVENTOS (DELEGAÇÃO GLOBAL + TECLADO + SWIPE)
+       ========================================================================== */
+    document.addEventListener("click", e => {
+      if (e.target.id === "btn-undo-del" && state.lastDeleted) {
+        const { item, idx } = state.lastDeleted;
+        DATA.perfumes.splice(Math.min(idx, DATA.perfumes.length), 0, item);
+        state.selectedIdx = Math.min(idx, DATA.perfumes.length - 1);
+        state.lastDeleted = null;
+        persist(); renderAll(); toast("Perfume restaurado!");
+        return;
+      }
+
+      if (e.target.closest("[data-close-pyr]")) { closeModal("pyr"); return; }
+
+      const occ = e.target.closest("[data-occ]");
+      if (occ) { state.filter = occ.getAttribute("data-occ"); renderAll(); return; }
+
+      const place = e.target.closest("[data-place]");
+      if (place) { state.envId = place.getAttribute("data-place"); renderAll(); return; }
+
+      const openP = e.target.closest("[data-open-perfume]");
+      if (openP) {
+        state.selectedIdx = parseInt(openP.getAttribute("data-open-perfume"), 10);
+        state.pyrTier = "topo";
+        renderShelves();
+        renderDetailSheet();
+        openModal("detail");
+        return;
+      }
+
+      const tier = e.target.closest("[data-tier]");
+      if (tier) { state.pyrTier = tier.getAttribute("data-tier"); renderDetailSheet(); return; }
+
+      const nav = e.target.closest("[data-nav]");
+      if (nav) { stepDetail(parseInt(nav.getAttribute("data-nav"), 10)); return; }
+
+      const etab = e.target.closest("[data-etab]");
+      if (etab) { setEditorTab(etab.getAttribute("data-etab")); return; }
+
+      const sh = e.target.closest("[data-pick-shape]");
+      if (sh) { state.studio.shape = sh.getAttribute("data-pick-shape"); renderStudioAll(); return; }
+
+      const cp = e.target.closest("[data-pick-cap]");
+      if (cp) { state.studio.capStyle = cp.getAttribute("data-pick-cap"); renderStudioAll(); return; }
+
+      const ct = e.target.closest("[data-color-target]");
+      if (ct) { state.colorTarget = ct.getAttribute("data-color-target"); renderStudioPreview(); return; }
+
+      const gr = e.target.closest("[data-pick-grad]");
+      if (gr) {
+        const g = GRADIENT_PRESETS[parseInt(gr.getAttribute("data-pick-grad"), 10)];
+        if (g) { state.studio.c1 = g.c1; state.studio.c2 = g.c2; state.studio.cap = g.cap; state.studio.lblBg = g.lbl; renderStudioAll(); }
+        return;
+      }
+
+      const col = e.target.closest("[data-pick-col]");
+      if (col) {
+        state.studio[state.colorTarget] = sanitizeHex(col.getAttribute("data-pick-col"));
+        renderStudioAll();
+        return;
+      }
+
+      const act = e.target.closest("[data-act]");
+      if (act) {
+        const type = act.getAttribute("data-act");
+        if (type === "open-pyr-info") openInfoPopup("pyr");
+        else if (type === "edit-perfume") openEditor(state.selectedIdx);
+        else if (type === "reset-filters") {
+          state.filter = "todos"; state.search = "";
+          document.getElementById("search-input").value = "";
+          document.getElementById("search-clr").classList.remove("is-on");
+          renderAll();
+        }
+        else if (type === "delete-perfume") {
+          if (DATA.perfumes.length <= 1) return toast("Mantenha ao menos 1 perfume.");
+          const removed = DATA.perfumes.splice(state.selectedIdx, 1)[0];
+          state.lastDeleted = { item: removed, idx: state.selectedIdx };
+          const vis = getVisibleIndices();
+          state.selectedIdx = vis.length ? vis[0] : 0;
+          persist(); closeModal("detail"); renderAll();
+          toast(`"${removed.nome}" excluído.`, true);
+        }
+        return;
+      }
+
+      const rmB = e.target.closest("[data-rm-brand]");
+      if (rmB) {
+        DATA.brands = DATA.brands.filter(x => x !== rmB.getAttribute("data-rm-brand"));
+        persist(); renderSettingsLists(); toast("Marca removida.");
+        return;
+      }
+
+      const rmZ = e.target.closest("[data-rm-zone]");
+      if (rmZ) {
+        if (DATA.zones.length <= 1) return toast("Mantenha ao menos 1 ocasião.");
+        const id = rmZ.getAttribute("data-rm-zone");
+        DATA.zones = DATA.zones.filter(z => z.id !== id);
+        const fallbackId = DATA.zones[0].id;
+        let moved = 0;
+        DATA.perfumes.forEach(p => { if (p.zona_id === id) { p.zona_id = fallbackId; moved++; } });
+        if (state.filter === id) state.filter = "todos";
+        persist(); renderAll();
+        toast(moved ? `Ocasião removida (${moved} perfume(s) movido(s)).` : "Ocasião removida.");
+        return;
+      }
+
+      const rmE = e.target.closest("[data-rm-env]");
+      if (rmE) {
+        if (DATA.envs.length <= 1) return toast("Mantenha ao menos 1 lugar.");
+        const id = rmE.getAttribute("data-rm-env");
+        DATA.envs = DATA.envs.filter(x => x.id !== id);
+        if (state.envId === id) state.envId = DATA.envs[0].id;
+        persist(); renderAll(); toast("Lugar removido.");
+        return;
+      }
+    });
+
+    // Botão Harmonizar no Estúdio
+    document.getElementById("btn-harmonize").addEventListener("click", () => {
+      state.studio.c2 = darkenHex(state.studio.c1, 0.52);
+      state.studio.cap = darkenHex(state.studio.c1, 0.28);
+      state.studio.lblBg = autoTextContrast(state.studio.c1) === "#ffffff" ? "#ffffff" : "#1c1917";
+      renderStudioAll();
+      toast("Cores harmonizadas!");
+    });
+
+    // Sincroniza checkboxes de "Onde borrifar"
+    ["sp-neck", "sp-nape", "sp-chest", "sp-wrist"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        const spots = {
+          neck: document.getElementById("sp-neck").checked,
+          nape: document.getElementById("sp-nape").checked,
+          chest: document.getElementById("sp-chest").checked,
+          wrist: document.getElementById("sp-wrist").checked
+        };
+        document.getElementById("ed-pontos-custom").value = spotsToText(spots);
+      });
+    });
+
+    // Sincroniza min <= max nos dois sentidos
+    document.getElementById("ed-min").addEventListener("change", e => {
+      const minV = Math.max(1, Math.min(8, parseInt(e.target.value, 10) || 1));
+      e.target.value = minV;
+      const maxEl = document.getElementById("ed-max");
+      if ((parseInt(maxEl.value, 10) || 1) < minV) maxEl.value = minV;
+    });
+    document.getElementById("ed-max").addEventListener("change", e => {
+      const maxV = Math.max(1, Math.min(8, parseInt(e.target.value, 10) || 1));
+      e.target.value = maxV;
+      const minEl = document.getElementById("ed-min");
+      if ((parseInt(minEl.value, 10) || 1) > maxV) minEl.value = maxV;
+    });
+
+    // Teclado
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeTopModal();
+      if (overlays.detail.classList.contains("is-open") && !overlays.editor.classList.contains("is-open") && !overlays.pyr.classList.contains("is-open")) {
+        if (e.key === "ArrowRight") stepDetail(1);
+        if (e.key === "ArrowLeft") stepDetail(-1);
+      }
+    });
+
+    // Estúdio inputs leves (60fps)
+    document.getElementById("ed-label").addEventListener("input", e => { state.studio.label = (e.target.value || "P").toUpperCase(); renderStudioPreview(); });
+    document.getElementById("ed-active-color").addEventListener("input", e => {
+      state.studio[state.colorTarget] = sanitizeHex(e.target.value);
+      renderStudioPreview();
+    });
+    document.getElementById("ed-active-color").addEventListener("change", () => renderStudioStrips());
+
+    // Busca
+    document.getElementById("search-input").addEventListener("input", e => {
+      state.search = e.target.value;
+      document.getElementById("search-clr").classList.toggle("is-on", state.search.length > 0);
+      renderShelves();
+    });
+    document.getElementById("search-clr").addEventListener("click", () => {
+      state.search = ""; document.getElementById("search-input").value = "";
+      document.getElementById("search-clr").classList.remove("is-on");
+      renderShelves();
+    });
+
+    // Swipe na ficha
+    let sx = 0, sy = 0;
+    const detailBody = document.getElementById("detail-body");
+    detailBody.addEventListener("touchstart", e => { sx = e.changedTouches[0].screenX; sy = e.changedTouches[0].screenY; }, { passive: true });
+    detailBody.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].screenX - sx, dy = e.changedTouches[0].screenY - sy;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) stepDetail(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    // Botões fixos
+    document.getElementById("btn-rule-info").addEventListener("click", () => openInfoPopup("rule"));
+    document.getElementById("top-add-btn").addEventListener("click", () => openEditor(-1));
+    document.getElementById("dock-add").addEventListener("click", () => openEditor(-1));
+    document.getElementById("dock-save-html").addEventListener("click", exportConfiguredHTML);
+    document.getElementById("btn-export-html").addEventListener("click", exportConfiguredHTML);
+    document.getElementById("btn-settings").addEventListener("click", () => { renderSettingsLists(); openModal("settings"); });
+
+    document.getElementById("close-detail").addEventListener("click", () => closeModal("detail"));
+    document.getElementById("close-pyr-modal").addEventListener("click", () => closeModal("pyr"));
+    document.getElementById("close-editor").addEventListener("click", () => closeModal("editor"));
+    document.getElementById("close-settings").addEventListener("click", () => closeModal("settings"));
+    document.getElementById("close-pdf").addEventListener("click", () => closeModal("pdf"));
+
+    Object.entries(overlays).forEach(([k, el]) => {
+      el.addEventListener("click", e => { if (e.target === el) closeModal(k); });
+    });
+
+    // Tema Claro / Escuro
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      document.getElementById("meta-theme-color").setAttribute("content", t === "dark" ? "#12100e" : "#f7f3ec");
+      document.getElementById("btn-theme").textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    applyTheme(localStorage.getItem("atelier-theme") || "light");
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      localStorage.setItem("atelier-theme", next);
+      applyTheme(next);
+    });
+
+    // Salvar formulário
+    document.getElementById("perfume-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById("ed-idx").value, 10);
+      const marca = document.getElementById("ed-marca").value.trim();
+      const nome = document.getElementById("ed-nome").value.trim();
+      const minV = Math.max(1, Math.min(8, parseInt(document.getElementById("ed-min").value, 10) || 3));
+      const maxV = Math.max(minV, Math.min(8, parseInt(document.getElementById("ed-max").value, 10) || 5));
+      const spots = {
+        neck: document.getElementById("sp-neck").checked,
+        nape: document.getElementById("sp-nape").checked,
+        chest: document.getElementById("sp-chest").checked,
+        wrist: document.getElementById("sp-wrist").checked
+      };
+      const customPts = document.getElementById("ed-pontos-custom").value.trim();
+      const pontos = customPts || spotsToText(spots);
+      const autoLbl = (document.getElementById("ed-label").value.trim() || nome.split(" ").filter(Boolean).slice(0,2).map(w => w[0]).join("")).toUpperCase().slice(0,4) || "P";
+
+      const obj = normalizePerfume({
+        marca, nome,
+        concentracao: document.getElementById("ed-conc").value,
+        zona_id: document.getElementById("ed-zona").value,
+        genero: document.getElementById("ed-genero").value,
+        idade: document.getElementById("ed-idade").value,
+        piramide: {
+          topo: document.getElementById("ed-topo").value.trim(),
+          coracao: document.getElementById("ed-coracao").value.trim(),
+          base: document.getElementById("ed-base").value.trim()
+        },
+        dica: document.getElementById("ed-dica").value.trim(),
+        min: minV, max: maxV, pontos, spots,
+        bottle: { ...state.studio, label: autoLbl }
+      }, DATA.zones[0].id);
+
+      addBrandUnique(marca);
+      if (idx >= 0) { DATA.perfumes[idx] = obj; state.selectedIdx = idx; toast("Perfume atualizado!"); }
+      else { DATA.perfumes.push(obj); state.filter = "todos"; state.selectedIdx = DATA.perfumes.length - 1; toast("Perfume adicionado na prateleira!"); }
+      persist(); closeModal("editor"); renderAll();
+    });
+
+    // Lote (aceita | ou ;)
+    document.getElementById("btn-import-batch").addEventListener("click", () => {
+      const lines = document.getElementById("batch-input").value.split("\n").map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return toast("Cole ao menos uma linha.");
+      let n = 0;
+      lines.forEach(line => {
+        const sep = line.includes("|") ? "|" : ";";
+        const p = line.split(sep).map(s => s.trim());
+        if (p.length < 2) return;
+        const [marca, nome, zRaw, minR, maxR, topo, coracao, base, dica, genero, idade, conc] = p;
+        const z = DATA.zones.find(x => x.id === (zRaw||"").toLowerCase() || x.name.toLowerCase().includes((zRaw||"").toLowerCase())) || DATA.zones[0];
+        const lbl = nome.split(" ").filter(Boolean).slice(0,2).map(w => w[0]).join("").toUpperCase().slice(0,4) || "P";
+        addBrandUnique(marca);
+        DATA.perfumes.push(normalizePerfume({
+          marca: marca || "Marca", nome, concentracao: conc || "EDT", zona_id: z.id,
+          genero: genero || "Unissex", idade: idade || "Adulto",
+          piramide: { topo: topo || "Saída fresca", coracao: coracao || "Corpo equilibrado", base: base || "Fundo suave" },
+          dica: dica || "Adicionado em lote.", min: minR, max: maxR,
+          pontos: "Laterais do pescoço, nuca e pulsos",
+          spots: { neck: true, nape: true, chest: false, wrist: true },
+          bottle: { shape: "square", capStyle: "standard", c1: "#38bdf8", c2: "#0284c7", cap: "#1e293b", lblBg: "#ffffff", label: lbl }
+        }, DATA.zones[0].id));
+        n++;
+      });
+      if (n) { persist(); document.getElementById("batch-input").value = ""; closeModal("editor"); renderAll(); toast(`${n} perfume(s) importado(s)!`); }
+    });
+
+    // Ajustes
+    document.getElementById("btn-add-brand").addEventListener("click", () => {
+      const v = document.getElementById("new-brand-in").value.trim();
+      if (!v) return toast("Digite o nome da marca.");
+      addBrandUnique(v);
+      document.getElementById("new-brand-in").value = "";
+      persist(); renderSettingsLists(); toast("Marca salva!");
+    });
+    document.getElementById("btn-add-zone").addEventListener("click", () => {
+      const name = document.getElementById("new-zone-name").value.trim();
+      if (!name) return toast("Digite o nome da ocasião.");
+      if (DATA.zones.some(z => z.name.toLowerCase() === name.toLowerCase())) return toast("Essa ocasião já existe.");
+      DATA.zones.push({ id: "z_" + Date.now(), name, short: name, icon: document.getElementById("new-zone-ico").value.trim() || "✨", range: "3–5 borrif." });
+      document.getElementById("new-zone-name").value = "";
+      persist(); renderAll(); toast("Ocasião adicionada!");
+    });
+    document.getElementById("btn-add-env").addEventListener("click", () => {
+      const label = document.getElementById("new-env-name").value.trim();
+      if (!label) return toast("Digite o nome do lugar.");
+      if (DATA.envs.some(e => e.label.toLowerCase() === label.toLowerCase())) return toast("Esse lugar já existe.");
+      const id = "e_" + Date.now();
+      DATA.envs.push({ id, label, icon: document.getElementById("new-env-ico").value.trim() || "📍", mode: document.getElementById("new-env-mode").value });
+      state.envId = id;
+      document.getElementById("new-env-name").value = "";
+      persist(); renderAll(); toast("Lugar adicionado!");
+    });
+    document.getElementById("btn-reset-defaults").addEventListener("click", () => {
+      if (!confirm("Restaurar os 10 perfumes, marcas e ocasiões padrão? Isso apaga edições locais não exportadas.")) return;
+      DATA = normalizeData(null);
+      state.filter = "todos";
+      state.envId = DATA.envs[0].id;
+      state.selectedIdx = 0;
+      persist(); closeModal("settings"); renderAll(); toast("Coleção padrão restaurada.");
+    });
+
+    /* ==========================================================================
+       7. PDF A4 (SEMPRE TEMA CLARO + CONCENTRAÇÃO + MINI FRASCOS COLORIDOS)
+       ========================================================================== */
+    document.getElementById("dock-pdf").addEventListener("click", () => {
+      document.getElementById("pdf-env-list").innerHTML = DATA.envs.map(e => `
+        <label class="radio-opt">
+          <input type="radio" name="pdf-env" value="${esc(e.id)}" ${e.id === state.envId ? "checked" : ""}>
+          <span>${esc(e.icon)} Destacar ${esc(e.label)}</span>
+        </label>
+      `).join("");
+      openModal("pdf");
+    });
+
+    document.getElementById("btn-pdf-print").addEventListener("click", () => {
+      const checked = document.querySelector('input[name="pdf-env"]:checked');
+      const env = getEnv(checked ? checked.value : state.envId);
+      document.getElementById("print-report").innerHTML = `
+        <div class="a4-page">
+          <div class="pdf-banner">
+            <h1>Meu Atelier de Perfumes</h1>
+            <p>${DATA.perfumes.length} fragrâncias · Destaque: ${esc(env.label)}</p>
+          </div>
+          <div class="pdf-rule"><strong>Regras de ouro:</strong> Mais fresco e aberto = mais borrifadas (até 8). Mais doce e fechado = menos borrifadas (2 a 3). Borrife a 15–20 cm da pele hidratada e não esfregue os pulsos.</div>
+          <div class="pdf-grid">
+            ${DATA.perfumes.map(p => {
+              const z = getZone(p.zona_id);
+              const t = getTarget(p, env);
+              const notas = p.piramide ? `${p.piramide.topo} · ${p.piramide.coracao} · ${p.piramide.base}` : "";
+              return `
+                <div class="pdf-card">
+                  <div>${buildBottleSVG(p.bottle, 42, 56)}</div>
+                  <div>
+                    <div class="pdf-card-brand">${esc(p.marca)} · ${esc(p.concentracao || "EDT")} · ${esc(p.genero || "Unissex")}${p.idade === "Infantil" ? " · Infantil" : ""}</div>
+                    <div class="pdf-card-name">${esc(p.nome)}</div>
+                    <div class="pdf-card-zone">${esc(z.name)}</div>
+                    <p class="pdf-card-line"><strong>Notas:</strong> ${esc(notas)}</p>
+                    <p class="pdf-card-line"><strong>Aplicar:</strong> ${esc(p.pontos)}</p>
+                    <span class="pdf-spray-tag">${p.min} a ${p.max} borrif. · Usar: ${t}</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="pdf-footer"><span>Meu Atelier de Perfumes</span><span>A4 · Tema Claro</span></div>
+        </div>
+      `;
+      closeModal("pdf");
+      setTimeout(() => window.print(), 140);
+    });
+
+    document.getElementById("btn-pdf-download").addEventListener("click", () => {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        toast("Sem internet para gerar direto. Use 'Imprimir / Salvar pelo navegador'.");
+        return;
+      }
+      const checked = document.querySelector('input[name="pdf-env"]:checked');
+      const env = getEnv(checked ? checked.value : state.envId);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const m = 12, pageH = 297, w = 210 - m * 2;
+      let y = m;
+
+      doc.setFillColor(248, 245, 239); doc.setDrawColor(223, 212, 195);
+      doc.roundedRect(m, y, w, 18, 2.5, 2.5, "FD");
+      doc.setFillColor(180, 83, 9); doc.rect(m, y, 2.5, 18, "F");
+      doc.setTextColor(31, 26, 21); doc.setFont("helvetica", "bold"); doc.setFontSize(15);
+      doc.text("Meu Atelier de Perfumes", m + 6, y + 8);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(95, 83, 70);
+      doc.text(`${DATA.perfumes.length} fragrâncias · Destaque: ${env.label}`, m + 6, y + 14);
+      y += 22;
+
+      doc.setFillColor(255, 251, 235); doc.setDrawColor(253, 230, 138);
+      doc.roundedRect(m, y, w, 11.5, 2, 2, "FD");
+      doc.setTextColor(120, 53, 15); doc.setFontSize(7.6);
+      doc.text("Regras de ouro: Mais fresco/aberto = mais borrifadas (até 8). Mais doce/fechado = menos (2 a 3). Não esfregue os pulsos.", m + 4, y + 7.2);
+      y += 16;
+
+      const cw = (w - 6) / 2, ch = 43;
+      DATA.perfumes.forEach((p, idx) => {
+        const col = idx % 2;
+        if (col === 0 && y + ch > pageH - 16) { doc.addPage(); y = m; }
+        const cx = m + col * (cw + 6), cy = y;
+        const z = getZone(p.zona_id);
+        const t = getTarget(p, env);
+        const notas = p.piramide ? `${p.piramide.topo} · ${p.piramide.coracao} · ${p.piramide.base}` : "";
+        const [br, bg, bb] = hexToRgb(p.bottle.c1);
+        const [cr, cg, cb] = hexToRgb(p.bottle.cap);
+        const [lr, lg, lb] = hexToRgb(p.bottle.lblBg);
+
+        doc.setDrawColor(214, 203, 185); doc.setFillColor(255, 255, 255);
+        doc.roundedRect(cx, cy, cw, ch, 2.5, 2.5, "FD");
+
+        doc.setFillColor(cr, cg, cb);
+        doc.roundedRect(cx + 6.5, cy + 3.5, 6, 3.2, 0.8, 0.8, "F");
+        doc.setFillColor(br, bg, bb);
+        doc.roundedRect(cx + 3.5, cy + 7.2, 12, 15, 2, 2, "F");
+        doc.setFillColor(lr, lg, lb);
+        doc.roundedRect(cx + 5.2, cy + 11.2, 8.6, 6.2, 1, 1, "F");
+        const fg = autoTextContrast(p.bottle.lblBg) === "#ffffff" ? 255 : 24;
+        doc.setTextColor(fg, fg, fg); doc.setFont("helvetica", "bold"); doc.setFontSize(6.5);
+        doc.text((p.bottle.label || "P").slice(0,4), cx + 9.5, cy + 15.3, { align: "center" });
+
+        doc.setFontSize(6.2); doc.setTextColor(120, 107, 93);
+        doc.text(`${p.marca.toUpperCase()} · ${(p.concentracao || "EDT").toUpperCase()} · ${p.genero || "Unissex"}${p.idade === "Infantil" ? " · INFANTIL" : ""}`, cx + 18.5, cy + 7.2);
+        doc.setFontSize(9.4); doc.setTextColor(31, 26, 21); doc.text(p.nome, cx + 18.5, cy + 12);
+        doc.setFontSize(7.1); doc.setTextColor(180, 83, 9); doc.text(z.name, cx + 18.5, cy + 16.4);
+
+        doc.setFont("helvetica", "normal"); doc.setFontSize(6.7); doc.setTextColor(61, 53, 45);
+        const notasLines = doc.splitTextToSize(`Notas: ${notas}`, cw - 6).slice(0, 2);
+        doc.text(notasLines, cx + 3, cy + 25.4);
+        const ptsLines = doc.splitTextToSize(`Aplicar: ${p.pontos}`, cw - 6).slice(0, 1);
+        doc.text(ptsLines, cx + 3, cy + 32.8);
+
+        doc.setFillColor(254, 243, 199); doc.roundedRect(cx + 3, cy + ch - 7, 46, 5, 1.5, 1.5, "F");
+        doc.setFont("helvetica", "bold"); doc.setFontSize(7); doc.setTextColor(146, 64, 14);
+        doc.text(`${p.min} a ${p.max} borrifadas · Usar: ${t}`, cx + 5, cy + ch - 3.4);
+
+        if (col === 1 || idx === DATA.perfumes.length - 1) y += ch + 4.5;
+      });
+
+      const total = doc.getNumberOfPages();
+      for (let i = 1; i <= total; i++) {
+        doc.setPage(i);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7.2); doc.setTextColor(120, 107, 93);
+        doc.text("Meu Atelier de Perfumes", m, 290);
+        doc.text(`Página ${i} de ${total}`, 210 - m, 290, { align: "right" });
+      }
+      doc.save("Meu_Atelier_de_Perfumes_A4.pdf");
+      closeModal("pdf");
+    });
+
+    /* ==========================================================================
+       8. PWA — INSTALAÇÃO NA TELA INICIAL E SUPORTE OFFLINE
+       ========================================================================== */
+    let deferredInstallPrompt = null;
+    const installBtnTop = document.getElementById("btn-install-pwa");
+    const installBoxSettings = document.getElementById("pwa-settings-card");
+    const installBtnSettings = document.getElementById("btn-install-pwa-settings");
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installBtnTop) installBtnTop.classList.add("is-ready");
+      if (installBoxSettings) installBoxSettings.style.display = "flex";
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return toast("Use o menu do navegador → Instalar app.");
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      if (res && res.outcome === "accepted") {
+        toast("Meu Atelier instalado!");
+        if (installBtnTop) installBtnTop.classList.remove("is-ready");
+        if (installBoxSettings) installBoxSettings.style.display = "none";
+      }
+      deferredInstallPrompt = null;
+    }
+
+    if (installBtnTop) installBtnTop.addEventListener("click", triggerPwaInstall);
+    if (installBtnSettings) installBtnSettings.addEventListener("click", triggerPwaInstall);
+
+    window.addEventListener("appinstalled", () => {
+      if (installBtnTop) installBtnTop.classList.remove("is-ready");
+      if (installBoxSettings) installBoxSettings.style.display = "none";
+      toast("App instalado com sucesso!");
+    });
+
+    function syncOfflineBadge() {
+      const pill = document.getElementById("offline-pill");
+      if (pill) pill.classList.toggle("is-offline", !navigator.onLine);
+    }
+    window.addEventListener("offline", () => { syncOfflineBadge(); toast("Modo offline ativo — seu guia continua funcionando."); });
+    window.addEventListener("online", () => { syncOfflineBadge(); toast("Conexão restabelecida."); });
+    syncOfflineBadge();
+
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    /* ==========================================================================
+       9. SCANNER INTELIGENTE (FOTO + CÓDIGO DE BARRAS + GEMINI AI)
+       ========================================================================== */
+    const AI_KEY_STORAGE = "atelier-gemini-key";
+    let capturedImageB64 = null;
+    let barcodeStream = null;
+    let barcodeRaf = null;
+
+    function getAiKey() {
+      try { return (localStorage.getItem(AI_KEY_STORAGE) || "").trim(); } catch (e) { return ""; }
+    }
+    function saveAiKey(val) {
+      const k = (val || "").trim();
+      try {
+        if (k) localStorage.setItem(AI_KEY_STORAGE, k);
+        else localStorage.removeItem(AI_KEY_STORAGE);
+      } catch (e) {}
+      syncAiKeyUI();
+    }
+    function syncAiKeyUI() {
+      const has = !!getAiKey();
+      const st = document.getElementById("ai-key-status");
+      if (st) st.textContent = has ? "✓ Salva neste aparelho" : "Não configurada";
+      const setupBox = document.getElementById("scan-key-setup");
+      if (setupBox) setupBox.style.display = has ? "none" : "flex";
+    }
+    syncAiKeyUI();
+
+    document.getElementById("btn-save-ai-key").addEventListener("click", () => {
+      const v = document.getElementById("ai-key-input").value.trim();
+      saveAiKey(v);
+      document.getElementById("ai-key-input").value = "";
+      toast(v ? "Chave da IA salva neste celular!" : "Chave removida.");
+    });
+    document.getElementById("btn-scan-save-key").addEventListener("click", () => {
+      const v = document.getElementById("scan-key-input").value.trim();
+      if (!v) return toast("Cole sua chave do Gemini primeiro.");
+      saveAiKey(v);
+      document.getElementById("scan-key-input").value = "";
+      toast("Chave salva! Agora pode escanear.");
+    });
+
+    function openScannerModal() {
+      syncAiKeyUI();
+      setScanTab("photo");
+      setAiLoading(false);
+      openModal("scanner");
+    }
+
+    function setScanTab(tab) {
+      document.querySelectorAll("[data-stab]").forEach(b => b.classList.toggle("is-on", b.getAttribute("data-stab") === tab));
+      document.getElementById("scan-photo-tab").style.display = tab === "photo" ? "flex" : "none";
+      document.getElementById("scan-barcode-tab").style.display = tab === "barcode" ? "flex" : "none";
+      if (tab !== "barcode") stopBarcodeCamera();
+    }
+
+    function setAiLoading(on, msg = "Analisando frasco e notas olfativas...") {
+      const box = document.getElementById("ai-loading");
+      document.getElementById("ai-loading-text").textContent = msg;
+      box.classList.toggle("is-on", on);
+      document.getElementById("btn-run-photo-ai").disabled = on;
+      document.getElementById("btn-run-barcode-ai").disabled = on;
+    }
+
+    document.getElementById("top-scan-btn").addEventListener("click", openScannerModal);
+    document.getElementById("btn-open-scanner-from-editor").addEventListener("click", openScannerModal);
+    document.getElementById("close-scanner").addEventListener("click", () => closeModal("scanner"));
+    document.querySelectorAll("[data-stab]").forEach(b => b.addEventListener("click", () => setScanTab(b.getAttribute("data-stab"))));
+
+    // Compressão de imagem no cliente (máx 900px JPEG)
+    function handleImageFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 900;
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+            else { w = Math.round(w * maxSide / h); h = maxSide; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          capturedImageB64 = dataUrl.split(",")[1];
+          const prev = document.getElementById("scan-preview-img");
+          prev.src = dataUrl;
+          prev.classList.add("is-on");
+          document.getElementById("scan-placeholder").style.display = "none";
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById("scan-cam-input").addEventListener("change", e => handleImageFile(e.target.files[0]));
+    document.getElementById("scan-file-input").addEventListener("change", e => handleImageFile(e.target.files[0]));
+
+    // Leitor de Código de Barras nativo (BarcodeDetector)
+    async function startBarcodeCamera() {
+      const msgEl = document.getElementById("barcode-cam-msg");
+      const stage = document.getElementById("barcode-cam-stage");
+      const video = document.getElementById("barcode-video");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        msgEl.textContent = "Câmera ao vivo indisponível. Digite o código abaixo ou use a aba Foto.";
+        return;
+      }
+      if (!("BarcodeDetector" in window)) {
+        msgEl.textContent = "Este navegador não tem leitor nativo de código. Use a aba Foto da caixa ou digite o código abaixo.";
+        return;
+      }
+      try {
+        barcodeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        video.srcObject = barcodeStream;
+        await video.play();
+        stage.classList.add("is-live");
+        msgEl.textContent = "";
+        const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"] });
+        const scanLoop = async () => {
+          if (!barcodeStream) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes && codes.length > 0) {
+              const val = codes[0].rawValue;
+              document.getElementById("barcode-manual").value = val;
+              stopBarcodeCamera();
+              toast("Código lido: " + val);
+              runBarcodeAnalysis(val);
+              return;
+            }
+          } catch (e) {}
+          barcodeRaf = requestAnimationFrame(scanLoop);
+        };
+        barcodeRaf = requestAnimationFrame(scanLoop);
+      } catch (err) {
+        msgEl.textContent = "Permissão de câmera negada ou indisponível. Digite o código abaixo.";
+      }
+    }
+
+    function stopBarcodeCamera() {
+      if (barcodeRaf) { cancelAnimationFrame(barcodeRaf); barcodeRaf = null; }
+      if (barcodeStream) {
+        barcodeStream.getTracks().forEach(t => t.stop());
+        barcodeStream = null;
+      }
+      const video = document.getElementById("barcode-video");
+      if (video) video.srcObject = null;
+      const stage = document.getElementById("barcode-cam-stage");
+      if (stage) stage.classList.remove("is-live");
+      const msgEl = document.getElementById("barcode-cam-msg");
+      if (msgEl) msgEl.textContent = "Toque abaixo para ligar a câmera";
+    }
+
+    document.getElementById("btn-start-barcode").addEventListener("click", startBarcodeCamera);
+    document.getElementById("btn-stop-barcode").addEventListener("click", stopBarcodeCamera);
+
+    // Chamada à API Gemini (com fallback automático de modelo)
+    async function callGeminiPerfumeAI({ imageBase64 = null, hintText = "" }) {
+      const apiKey = getAiKey();
+      if (!apiKey) {
+        syncAiKeyUI();
+        throw new Error("Cole sua chave gratuita do Gemini acima para usar a IA.");
+      }
+
+      const zoneList = DATA.zones.map(z => `${z.id} (${z.name})`).join(", ");
+      const shapeList = SHAPES.map(s => s.id).join(", ");
+      const capList = CAPS.map(c => c.id).join(", ");
+
+      const prompt = `Você é um perfumista especialista. Identifique o perfume fornecido (por foto do frasco/caixa e/ou texto/código de barras) e retorne APENAS um JSON válido com esta estrutura exata:
+{
+  "marca": "Nome da marca",
+  "nome": "Nome do perfume",
+  "concentracao": "Colônia" | "EDT" | "EDP" | "Parfum" | "Body Splash",
+  "zona_id": "escolha EXATAMENTE um destes IDs: ${zoneList}",
+  "genero": "Masculino" | "Feminino" | "Unissex",
+  "idade": "Adulto" | "Infantil",
+  "min": 3,
+  "max": 5,
+  "piramide": {
+    "topo": "notas de saída em português",
+    "coracao": "notas de corpo em português",
+    "base": "notas de fundo em português"
+  },
+  "dica": "dica prática curta em português explicando clima e ocasião",
+  "spots": { "neck": true, "nape": true, "chest": false, "wrist": true },
+  "bottle": {
+    "shape": "escolha o formato mais parecido com o frasco real entre: ${shapeList}",
+    "capStyle": "escolha a tampa mais parecida com a real entre: ${capList}",
+    "c1": "#hexadecimal da cor superior do vidro/líquido",
+    "c2": "#hexadecimal da cor inferior do vidro/líquido",
+    "cap": "#hexadecimal da cor da tampa",
+    "lblBg": "#hexadecimal da cor do rótulo",
+    "label": "sigla de 1 a 3 letras"
+  }
+}
+Regra de borrifadas: perfumes frescos/cítricos/colônias usam mais (4 a 8); perfumes doces/intensos/EDP/Parfum usam menos (2 a 4). min e max entre 1 e 8.
+${hintText ? "Informação adicional do usuário: " + hintText : ""}`;
+
+      const parts = [{ text: prompt }];
+      if (imageBase64) {
+        parts.push({ inline_data: { mime_type: "image/jpeg", data: imageBase64 } });
+      }
+
+      const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+      let lastErr = "Erro ao conectar com a IA.";
+
+      for (const model of models) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.25 }
+          })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json.candidates && json.candidates[0] && json.candidates[0].content) {
+          const rawText = json.candidates[0].content.parts.map(p => p.text || "").join("");
+          const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+          return JSON.parse(cleaned);
+        }
+        lastErr = (json.error && json.error.message) ? json.error.message : `Erro HTTP ${res.status}`;
+        if (res.status !== 404) break;
+      }
+      throw new Error(lastErr);
+    }
+
+    function applyAiResultToEditor(ai) {
+      const norm = normalizePerfume(ai, DATA.zones[0].id);
+      closeModal("scanner");
+      openEditor(-1);
+      document.getElementById("ed-marca").value = norm.marca;
+      document.getElementById("ed-nome").value = norm.nome;
+      document.getElementById("ed-conc").value = ["Colônia","EDT","EDP","Parfum","Body Splash"].includes(norm.concentracao) ? norm.concentracao : "EDT";
+      document.getElementById("ed-zona").value = DATA.zones.some(z => z.id === norm.zona_id) ? norm.zona_id : DATA.zones[0].id;
+      document.getElementById("ed-genero").value = norm.genero;
+      document.getElementById("ed-idade").value = norm.idade;
+      document.getElementById("ed-min").value = norm.min;
+      document.getElementById("ed-max").value = norm.max;
+      document.getElementById("ed-topo").value = norm.piramide.topo;
+      document.getElementById("ed-coracao").value = norm.piramide.coracao;
+      document.getElementById("ed-base").value = norm.piramide.base;
+      document.getElementById("ed-dica").value = norm.dica;
+      document.getElementById("sp-neck").checked = norm.spots.neck;
+      document.getElementById("sp-nape").checked = norm.spots.nape;
+      document.getElementById("sp-chest").checked = norm.spots.chest;
+      document.getElementById("sp-wrist").checked = norm.spots.wrist;
+      document.getElementById("ed-pontos-custom").value = norm.pontos;
+      state.studio = { ...norm.bottle };
+      document.getElementById("ed-label").value = norm.bottle.label;
+      renderStudioAll();
+      toast("Ficha preenchida pela IA! Confira e salve.");
+    }
+
+    document.getElementById("btn-run-photo-ai").addEventListener("click", async () => {
+      const hint = document.getElementById("scan-hint").value.trim();
+      if (!capturedImageB64 && !hint) return toast("Tire uma foto do perfume ou digite o nome dele.");
+      setAiLoading(true, "Analisando frasco, notas e cores...");
+      try {
+        const result = await callGeminiPerfumeAI({ imageBase64: capturedImageB64, hintText: hint });
+        applyAiResultToEditor(result);
+      } catch (err) {
+        toast("IA: " + err.message);
+      } finally {
+        setAiLoading(false);
+      }
+    });
+
+    async function runBarcodeAnalysis(code) {
+      const ean = (code || "").trim();
+      if (!ean) return toast("Leia ou digite o código de barras.");
+      setAiLoading(true, "Buscando código de barras " + ean + "...");
+      try {
+        let extraInfo = `Código de barras EAN: ${ean}.`;
+        try {
+          const obf = await fetch(`https://world.openbeautyfacts.org/api/v0/product/${encodeURIComponent(ean)}.json`);
+          if (obf.ok) {
+            const obfData = await obf.json();
+            if (obfData && obfData.status === 1 && obfData.product) {
+              const pr = obfData.product;
+              extraInfo += ` Produto encontrado na base: ${pr.brands || ""} ${pr.product_name || ""} ${pr.quantity || ""}.`;
+            }
+          }
+        } catch (e) {}
+        setAiLoading(true, "Montando pirâmide e frasco com IA...");
+        const result = await callGeminiPerfumeAI({ imageBase64: null, hintText: extraInfo });
+        applyAiResultToEditor(result);
+      } catch (err) {
+        toast("IA: " + err.message);
+      } finally {
+        setAiLoading(false);
+      }
+    }
+
+    document.getElementById("btn-run-barcode-ai").addEventListener("click", () => {
+      runBarcodeAnalysis(document.getElementById("barcode-manual").value);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
